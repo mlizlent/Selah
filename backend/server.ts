@@ -7,6 +7,7 @@ import compression from 'compression';
 import { access } from 'fs/promises';
 import { pathToFileURL } from 'url';
 import { readFile } from 'fs/promises';
+import { fileURLToPath } from 'url';
 import { isAdmin } from './src/middleware/isAdmin';
 import { query } from './src/server/db';
 import {
@@ -20,11 +21,18 @@ import {
   verifyPassword,
 } from './src/server/auth';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '..');
+
 const PORT = Number(process.env.PORT || 5178);
 let GROQ_API_KEY = process.env.GROQ_API_KEY;
 let GROQ_API_BASE = process.env.GROQ_API_BASE || 'https://api.groq.com/openai/v1';
 let GROQ_MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
 let ALLOWED_ORIGIN = process.env.DEV_ORIGIN || 'http://localhost:5173';
+
+const DIST_DIR =
+  process.env.DIST_DIR ||
+  path.resolve(PROJECT_ROOT, 'frontend/dist');
 
 async function loadDotEnv() {
   try {
@@ -658,10 +666,6 @@ app.post('/api/companion', async (req, res) => {
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
-
-const DIST_DIR =
-  process.env.DIST_DIR ||
-  path.resolve(process.cwd(), 'frontend/dist');
 
 function configureServer(server: http.Server) {
   server.keepAliveTimeout = Math.max(1000, Number(process.env.KEEP_ALIVE_TIMEOUT_MS || 65000));
