@@ -148,6 +148,17 @@ app.use((req, res, next) => {
   next();
 });
 
+// ---- Bible static files (aggressive caching) ----
+const BIBLE_DIR = path.resolve(process.cwd(), 'frontend/public/bible');
+app.use('/bible', express.static(BIBLE_DIR, {
+  maxAge: '31536000',
+  immutable: true,
+  etag: true,
+  setHeaders: (res) => {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+  }
+}));
+
 // ---- Auth ----
 
 app.post('/api/auth/signup', async (req, res) => {

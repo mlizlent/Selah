@@ -13,6 +13,7 @@ import {
   X,
   Star,
   Play,
+  Scale,
 } from 'lucide-react';
 import {
   BIBLE_BOOKS,
@@ -21,8 +22,10 @@ import {
   fetchReference,
   getTranslation,
   parseReference,
+  getManifest,
   type BibleBook,
   type BibleVerse,
+  type BibleManifest,
 } from '@/lib/bible';
 import { VerseSkeleton } from '@/components/Skeletons';
 
@@ -56,11 +59,17 @@ export default function Bible() {
   const [showBookmarks, setShowBookmarks] = useState(false);
   const [lastRead, setLastRead] = useState<{ book: string; chapter: number } | null>(null);
   const [progress, setProgress] = useState(0);
+  const [manifest, setManifest] = useState<BibleManifest | null>(null);
   const versesRef = useRef<HTMLDivElement>(null);
   const userNavigated = useRef(false);
   const { t } = useTranslation();
 
   const translation = getTranslation(translationId);
+
+  // Fetch manifest for attribution
+  useEffect(() => {
+    getManifest(translationId).then(setManifest).catch(() => setManifest(null));
+  }, [translationId]);
 
   const loadChapter = useCallback(async (book: BibleBook, ch: number, tr: string) => {
     setLoading(true);
@@ -253,7 +262,7 @@ export default function Bible() {
                 }}
                 className="input-field h-12 min-w-[170px] py-0 sm:min-w-[210px]"
               >
-                {BIBLE_TRANSLATIONS.map((t) => (
+                {BIBLE_TRANSLATIONS.filter(t => t.id === 'kjv').map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.label}
                   </option>
@@ -647,6 +656,21 @@ export default function Bible() {
                     <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
+
+                {/* Attribution footer */}
+                {manifest && (
+                  <div className="border-t border-parchment-200 bg-parchment-50/50 px-4 py-3 sm:px-8">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-d-label text-ink-500">
+                      <div className="flex items-center gap-2">
+                        <Scale className="h-4 w-4 text-lavender-600" />
+                        <span className="font-medium text-ink-600">{manifest.name}</span>
+                        <span className="text-ink-400">·</span>
+                        <span className="text-ink-400">{manifest.language.toUpperCase()}</span>
+                      </div>
+                      <span className="text-ink-400">{manifest.license}</span>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </section>
