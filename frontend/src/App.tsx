@@ -73,7 +73,9 @@ function AppContent() {
   }, [page]);
 
   useEffect(() => {
-    if (!loading && page !== 'home' && page !== 'login' && page !== 'admin dashboard' && !user) {
+    const publicPages: ExtendedPage[] = ['home', 'companion', 'whats popping', 'bible', 'login'];
+    const requiresAuth = !publicPages.includes(page);
+    if (!loading && requiresAuth && page !== 'login' && !user) {
       setShowAccount(true);
     }
     if (checkedAdmin && page === 'priestess' && !isAdmin) {
@@ -98,7 +100,9 @@ function AppContent() {
       return;
     }
     if (loading) return;
-    if (user) {
+    const publicPages: ExtendedPage[] = ['home', 'companion', 'whats popping', 'bible', 'login'];
+    const requiresAuth = !publicPages.includes(p);
+    if (user || !requiresAuth) {
       if (p === 'priestess' && !isAdmin && checkedAdmin) {
         setPage('home');
         return;
