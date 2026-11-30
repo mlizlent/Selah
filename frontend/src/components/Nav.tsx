@@ -1,8 +1,8 @@
-import { Heart, HandHeart, MessageCircleHeart, Quote, Megaphone, BookOpen, Sparkles, Menu, X, User, LogOut, Languages, BarChart2 } from 'lucide-react';
+import { Menu, X, LogOut, Languages, Heart, User } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export type Page = 'home' | 'request' | 'companion' | 'testimonies' | 'whats popping' | 'priestess' | 'bible' | 'my requests' | 'login' | 'admin dashboard';
+export type Page = 'home' | 'request' | 'companion' | 'testimonies' | 'whats popping' | 'priestess' | 'bible' | 'login' | 'admin dashboard';
 
 interface NavProps {
   page: Page;
@@ -14,13 +14,13 @@ interface NavProps {
   onSignOut: () => void;
 }
 
-const LINKS: { id: Exclude<Page, 'my requests' | 'login'>; labelKey: string; icon: typeof Heart }[] = [
-  { id: 'home', labelKey: 'nav.home', icon: Heart },
-  { id: 'request', labelKey: 'nav.request', icon: HandHeart },
-  { id: 'companion', labelKey: 'nav.companion', icon: MessageCircleHeart },
-  { id: 'testimonies', labelKey: 'nav.testimonies', icon: Quote },
-  { id: 'whats popping', labelKey: 'nav.whatsPopping', icon: Megaphone },
-  { id: 'bible', labelKey: 'nav.bible', icon: BookOpen },
+const LINKS: { id: Exclude<Page, 'login'>; labelKey: string }[] = [
+  { id: 'home', labelKey: 'nav.home' },
+  { id: 'request', labelKey: 'nav.request' },
+  { id: 'companion', labelKey: 'nav.companion' },
+  { id: 'testimonies', labelKey: 'nav.testimonies' },
+  { id: 'whats popping', labelKey: 'nav.whatsPopping' },
+  { id: 'bible', labelKey: 'nav.bible' },
 ];
 
 export default function Nav({ page, onNavigate, user, username, isAdmin, onAccountClick, onSignOut }: NavProps) {
@@ -106,9 +106,6 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
                     : 'text-ink-700 hover:bg-lavender-50/70 hover:text-lavender-700'
                 }`}
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lavender-50 text-lavender-600">
-                  <link.icon className="h-4 w-4" strokeWidth={1.5} />
-                </span>
                 {t(link.labelKey)}
               </button>
             ))}
@@ -121,9 +118,6 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
                     : 'text-ink-700 hover:bg-lavender-50/70 hover:text-lavender-700'
                 }`}
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lavender-50 text-lavender-600">
-                  <Sparkles className="h-4 w-4" strokeWidth={1.5} />
-                </span>
                 {t('nav.priestess')}
               </button>
             )}
@@ -136,25 +130,7 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
                     : 'text-ink-700 hover:bg-lavender-50/70 hover:text-lavender-700'
                 }`}
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lavender-50 text-lavender-600">
-                  <BarChart2 className="h-4 w-4" strokeWidth={1.5} />
-                </span>
                 {t('nav.adminDashboard')}
-              </button>
-            )}
-            {user && (
-              <button
-                onClick={() => go('my requests')}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-d-body font-medium transition-all ${
-                  page === 'my requests'
-                    ? 'bg-lavender-100 text-lavender-700 shadow-[inset_0_-2px_0_0_#c8a2ff]'
-                    : 'text-ink-700 hover:bg-lavender-50/70 hover:text-lavender-700'
-                }`}
-              >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lavender-50 text-lavender-600">
-                  <User className="h-4 w-4" strokeWidth={1.5} />
-                </span>
-                {t('nav.myRequests')}
               </button>
             )}
           </nav>

@@ -16,7 +16,6 @@ const LazyTestimonies = lazy(() => import('@/pages/Testimonies'));
 const LazyPriestess = lazy(() => import('@/pages/Priestess'));
 const LazyWhatsPopping = lazy(() => import('@/pages/WhatsPopping'));
 const LazyPrayerRequest = lazy(() => import('@/pages/PrayerRequest'));
-const LazyMyRequests = lazy(() => import('@/pages/MyRequests'));
 const LazyAdminDashboard = lazy(() => import('@/pages/AdminDashboard'));
 
 const PageErrorFallback = ({ page }: { page: string }) => {
@@ -40,9 +39,9 @@ const PageErrorFallback = ({ page }: { page: string }) => {
   );
 };
 
-type ExtendedPage = Page | 'my requests' | 'login' | 'admin dashboard';
+type ExtendedPage = Page | 'login' | 'admin dashboard';
 
-const ALL_PAGES: ExtendedPage[] = ['home', 'request', 'companion', 'testimonies', 'whats popping', 'priestess', 'bible', 'my requests', 'login', 'admin dashboard'];
+const ALL_PAGES: ExtendedPage[] = ['home', 'request', 'companion', 'testimonies', 'whats popping', 'priestess', 'bible', 'login', 'admin dashboard'];
 
 function getInitialPage(): ExtendedPage {
   try {
@@ -156,12 +155,6 @@ function AppContent() {
         return (
           <Suspense fallback={<div className="py-12"><CardSkeleton /></div>}>
             <LazyPriestess />
-          </Suspense>
-        );
-      case 'my requests':
-        return (
-          <Suspense fallback={<div className="py-12"><CardSkeleton /></div>}>
-            <LazyMyRequests />
           </Suspense>
         );
       case 'admin dashboard':

@@ -23,18 +23,18 @@ interface StatCardProps {
 
 function StatCard({ icon, label, value, trend, color, bgColor }: StatCardProps) {
   return (
-    <div className={`bg-slate-800/80 backdrop-blur-sm rounded-2xl border ${bgColor} p-6 shadow-sm transition-all hover:shadow-md`}>
+    <div className={`rounded-2xl border ${bgColor} bg-parchment-50/80 backdrop-blur-sm p-6 shadow-sm transition-all hover:shadow-md`}>
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-d-label font-medium text-slate-400 mb-1">{label}</p>
-          <p className="font-display text-3xl font-bold text-slate-50">{value}</p>
+          <p className="text-d-label font-medium text-ink-500 mb-1">{label}</p>
+          <p className="font-display text-3xl font-bold text-ink-800">{value}</p>
           {trend && (
             <div className="flex items-center gap-1 mt-2 text-d-sm">
-              <span className={`font-medium ${trend.value >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+              <span className={`font-medium ${trend.value >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
                 {trend.value >= 0 ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}
                 {Math.abs(trend.value)}%
               </span>
-              <span className="text-slate-500">{trend.label}</span>
+              <span className="text-ink-400">{trend.label}</span>
             </div>
           )}
         </div>
@@ -55,15 +55,15 @@ function RecentActivityItem({ icon, title, description, time, status, statusColo
   statusColor?: string;
 }) {
   return (
-    <div className="flex items-start gap-4 p-4 bg-slate-800/50 backdrop-blur-sm rounded-xl border border-slate-700 hover:border-slate-600 transition-colors">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-700 text-slate-300">
+    <div className="flex items-start gap-4 p-4 bg-parchment-50/50 backdrop-blur-sm rounded-xl border border-parchment-100 hover:border-parchment-200 transition-colors">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-lavender-50 text-lavender-600">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-medium text-d-body text-slate-100">{title}</p>
-        <p className="text-d-sm text-slate-400 mt-0.5">{description}</p>
+        <p className="font-medium text-d-body text-ink-800">{title}</p>
+        <p className="text-d-sm text-ink-500 mt-0.5">{description}</p>
         <div className="flex items-center gap-2 mt-2">
-          <span className="text-d-sm text-slate-500">{time}</span>
+          <span className="text-d-sm text-ink-400">{time}</span>
           {status && (
             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${statusColor}`}>
               {status}
@@ -95,14 +95,14 @@ function getStatusColor(status: string): string {
     case 'prayed':
     case 'completed':
     case 'approved':
-      return 'bg-emerald-900/30 text-emerald-400';
+      return 'bg-emerald-100 text-emerald-700';
     case 'praying':
     case 'scheduled':
-      return 'bg-amber-900/30 text-amber-400';
+      return 'bg-amber-100 text-amber-700';
     case 'pending':
-      return 'bg-blue-900/30 text-blue-400';
+      return 'bg-blue-100 text-blue-700';
     default:
-      return 'bg-slate-700 text-slate-400';
+      return 'bg-parchment-200 text-ink-500';
   }
 }
 
@@ -144,28 +144,28 @@ export default function AdminDashboard() {
 
   if (authLoading || loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-slate-900">
-        <Loader2 className="h-8 w-8 animate-spin text-lavender-400" />
+      <div className="flex min-h-[60vh] items-center justify-center bg-parchment-50">
+        <Loader2 className="h-8 w-8 animate-spin text-lavender-600" />
       </div>
     );
   }
 
   if (!isAdmin) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-center px-6 bg-slate-900">
-        <AlertCircle className="h-12 w-12 text-amber-400 mx-auto mb-4" />
-        <h2 className="font-display text-xl font-semibold text-slate-100 mb-2">{t('admin.accessDenied') || 'Access Denied'}</h2>
-        <p className="text-slate-400">{t('admin.adminOnly') || 'This page is only accessible to administrators.'}</p>
+      <div className="flex min-h-[60vh] items-center justify-center text-center px-6 bg-parchment-50">
+        <AlertCircle className="h-12 w-12 text-amber-500 mx-auto mb-4" />
+        <h2 className="font-display text-xl font-semibold text-ink-800 mb-2">{t('admin.accessDenied') || 'Access Denied'}</h2>
+        <p className="text-ink-500">{t('admin.adminOnly') || 'This page is only accessible to administrators.'}</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center text-center px-6 bg-slate-900">
-        <AlertCircle className="h-12 w-12 text-red-400 mx-auto mb-4" />
-        <h2 className="font-display text-xl font-semibold text-slate-100 mb-2">{t('admin.error') || 'Error'}</h2>
-        <p className="text-slate-400">{error}</p>
+      <div className="flex min-h-[60vh] items-center justify-center text-center px-6 bg-parchment-50">
+        <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
+        <h2 className="font-display text-xl font-semibold text-ink-800 mb-2">{t('admin.error') || 'Error'}</h2>
+        <p className="text-ink-500">{error}</p>
       </div>
     );
   }
@@ -191,10 +191,10 @@ export default function AdminDashboard() {
   const recentTestimonies = stats?.testimonies.slice(0, 5) || [];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8 bg-slate-900 min-h-screen">
+    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8 bg-parchment-50 min-h-screen">
       <div>
-        <h1 className="font-display text-3xl font-bold text-slate-50">{t('admin.dashboard') || 'Admin Dashboard'}</h1>
-        <p className="text-d-body text-slate-400 mt-1">{t('admin.overview') || 'Overview of your application analytics and activity'}</p>
+        <h1 className="font-display text-3xl font-bold text-ink-800">{t('admin.dashboard') || 'Admin Dashboard'}</h1>
+        <p className="text-d-body text-ink-500 mt-1">{t('admin.overview') || 'Overview of your application analytics and activity'}</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -202,40 +202,40 @@ export default function AdminDashboard() {
           icon={<Users className="h-6 w-6" strokeWidth={1.5} />}
           label={t('admin.totalUsers') || 'Total Users'}
           value={stats?.userCount || 0}
-          color="bg-lavender-900/30 text-lavender-400"
-          bgColor="border-lavender-900/30"
+          color="bg-lavender-100 text-lavender-600"
+          bgColor="border-lavender-100"
         />
         <StatCard
           icon={<Heart className="h-6 w-6" strokeWidth={1.5} />}
           label={t('admin.prayerRequests') || 'Prayer Requests'}
           value={totalPrayers}
           trend={{ value: 12, label: t('admin.vsLastWeek') || 'vs last week' }}
-          color="bg-red-900/30 text-red-400"
-          bgColor="border-red-900/30"
+          color="bg-red-100 text-red-600"
+          bgColor="border-red-100"
         />
         <StatCard
           icon={<Calendar className="h-6 w-6" strokeWidth={1.5} />}
           label={t('admin.appointments') || 'Appointments'}
           value={totalAppointments}
           trend={{ value: 8, label: t('admin.vsLastWeek') || 'vs last week' }}
-          color="bg-blue-900/30 text-blue-400"
-          bgColor="border-blue-900/30"
+          color="bg-blue-100 text-blue-600"
+          bgColor="border-blue-100"
         />
         <StatCard
           icon={<Sparkles className="h-6 w-6" strokeWidth={1.5} />}
           label={t('admin.testimonies') || 'Testimonies'}
           value={totalTestimonies}
           trend={{ value: 5, label: t('admin.vsLastWeek') || 'vs last week' }}
-          color="bg-amber-900/30 text-amber-400"
-          bgColor="border-amber-900/30"
+          color="bg-amber-100 text-amber-600"
+          bgColor="border-amber-100"
         />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-700 p-6 shadow-sm">
-            <h2 className="font-display text-lg font-semibold text-slate-100 mb-4 flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-lavender-400" strokeWidth={1.5} />
+          <div className="card p-6">
+            <h2 className="font-display text-lg font-semibold text-ink-800 mb-4 flex items-center gap-2">
+              <MessageSquare className="h-5 w-5 text-lavender-600" strokeWidth={1.5} />
               {t('admin.prayerRequestsBreakdown') || 'Prayer Requests Breakdown'}
             </h2>
             <div className="space-y-3">
@@ -246,10 +246,10 @@ export default function AdminDashboard() {
               ].map((item) => (
                 <div key={item.label} className="space-y-1">
                   <div className="flex justify-between text-d-body">
-                    <span className="font-medium text-slate-300">{item.label}</span>
-                    <span className="text-slate-400">{item.count} / {item.total} ({item.total > 0 ? Math.round((item.count / item.total) * 100) : 0}%)</span>
+                    <span className="font-medium text-ink-700">{item.label}</span>
+                    <span className="text-ink-500">{item.count} / {item.total} ({item.total > 0 ? Math.round((item.count / item.total) * 100) : 0}%)</span>
                   </div>
-                  <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                  <div className="h-2 bg-parchment-100 rounded-full overflow-hidden">
                     <div
                       className={`h-full ${item.color} transition-all duration-500`}
                       style={{ width: item.total > 0 ? `${(item.count / item.total) * 100}%` : '0%' }}
@@ -260,9 +260,9 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-700 p-6 shadow-sm">
-            <h2 className="font-display text-lg font-semibold text-slate-100 mb-4 flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-blue-400" strokeWidth={1.5} />
+          <div className="card p-6">
+            <h2 className="font-display text-lg font-semibold text-ink-800 mb-4 flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-blue-600" strokeWidth={1.5} />
               {t('admin.appointmentsBreakdown') || 'Appointments Breakdown'}
             </h2>
             <div className="space-y-3">
@@ -273,10 +273,10 @@ export default function AdminDashboard() {
               ].map((item) => (
                 <div key={item.label} className="space-y-1">
                   <div className="flex justify-between text-d-body">
-                    <span className="font-medium text-slate-300">{item.label}</span>
-                    <span className="text-slate-400">{item.count} / {item.total} ({item.total > 0 ? Math.round((item.count / item.total) * 100) : 0}%)</span>
+                    <span className="font-medium text-ink-700">{item.label}</span>
+                    <span className="text-ink-500">{item.count} / {item.total} ({item.total > 0 ? Math.round((item.count / item.total) * 100) : 0}%)</span>
                   </div>
-                  <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                  <div className="h-2 bg-parchment-100 rounded-full overflow-hidden">
                     <div
                       className={`h-full ${item.color} transition-all duration-500`}
                       style={{ width: item.total > 0 ? `${(item.count / item.total) * 100}%` : '0%' }}
@@ -289,9 +289,9 @@ export default function AdminDashboard() {
         </div>
 
         <div className="space-y-6">
-          <div className="bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-700 p-6 shadow-sm">
-            <h2 className="font-display text-lg font-semibold text-slate-100 mb-4 flex items-center gap-2">
-              <FileText className="h-5 w-5 text-amber-400" strokeWidth={1.5} />
+          <div className="card p-6">
+            <h2 className="font-display text-lg font-semibold text-ink-800 mb-4 flex items-center gap-2">
+              <FileText className="h-5 w-5 text-amber-600" strokeWidth={1.5} />
               {t('admin.testimoniesBreakdown') || 'Testimonies Breakdown'}
             </h2>
             <div className="space-y-3">
@@ -301,10 +301,10 @@ export default function AdminDashboard() {
               ].map((item) => (
                 <div key={item.label} className="space-y-1">
                   <div className="flex justify-between text-d-body">
-                    <span className="font-medium text-slate-300">{item.label}</span>
-                    <span className="text-slate-400">{item.count} / {item.total} ({item.total > 0 ? Math.round((item.count / item.total) * 100) : 0}%)</span>
+                    <span className="font-medium text-ink-700">{item.label}</span>
+                    <span className="text-ink-500">{item.count} / {item.total} ({item.total > 0 ? Math.round((item.count / item.total) * 100) : 0}%)</span>
                   </div>
-                  <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                  <div className="h-2 bg-parchment-100 rounded-full overflow-hidden">
                     <div
                       className={`h-full ${item.color} transition-all duration-500`}
                       style={{ width: item.total > 0 ? `${(item.count / item.total) * 100}%` : '0%' }}
@@ -315,22 +315,22 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-700 p-6 shadow-sm">
-            <h2 className="font-display text-lg font-semibold text-slate-100 mb-4 flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-lavender-400" strokeWidth={1.5} />
+          <div className="card p-6">
+            <h2 className="font-display text-lg font-semibold text-ink-800 mb-4 flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-lavender-600" strokeWidth={1.5} />
               {t('admin.postsCount') || 'Priestess Posts'}
             </h2>
-            <p className="font-display text-4xl font-bold text-slate-50">{totalPosts}</p>
-            <p className="text-d-sm text-slate-400 mt-1">{t('admin.totalPostsPublished') || 'Total posts published'}</p>
+            <p className="font-display text-4xl font-bold text-ink-800">{totalPosts}</p>
+            <p className="text-d-sm text-ink-500 mt-1">{t('admin.totalPostsPublished') || 'Total posts published'}</p>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <div className="bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-700 p-6 shadow-sm">
-            <h2 className="font-display text-lg font-semibold text-slate-100 mb-4 flex items-center gap-2">
-              <Clock className="h-5 w-5 text-lavender-400" strokeWidth={1.5} />
+          <div className="card p-6">
+            <h2 className="font-display text-lg font-semibold text-ink-800 mb-4 flex items-center gap-2">
+              <Clock className="h-5 w-5 text-lavender-600" strokeWidth={1.5} />
               {t('admin.recentActivity') || 'Recent Activity'}
             </h2>
             <div className="space-y-3 max-h-96 overflow-y-auto">
@@ -359,7 +359,7 @@ export default function AdminDashboard() {
                   description: t('admin.testimonySubmitted') || 'A testimony was submitted',
                   time: formatRelativeTime(testimony.created_at),
                   status: testimony.approved ? (t('admin.approved') || 'Approved') : (t('admin.pendingReview') || 'Pending Review'),
-                  statusColor: testimony.approved ? 'bg-emerald-900/30 text-emerald-400' : 'bg-amber-900/30 text-amber-400',
+                  statusColor: testimony.approved ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700',
                   icon: <Sparkles className="h-4 w-4" strokeWidth={1.5} />,
                 })),
               ]
@@ -372,7 +372,7 @@ export default function AdminDashboard() {
                   />
                 ))}
               {recentPrayers.length === 0 && recentAppointments.length === 0 && recentTestimonies.length === 0 && (
-                <div className="text-center py-8 text-slate-500">
+                <div className="text-center py-8 text-ink-400">
                   <Clock className="h-8 w-8 mx-auto mb-2 opacity-50" strokeWidth={1.5} />
                   <p>{t('admin.noRecentActivity') || 'No recent activity'}</p>
                 </div>
@@ -382,65 +382,65 @@ export default function AdminDashboard() {
         </div>
 
         <div>
-          <div className="bg-slate-800/80 backdrop-blur-sm rounded-2xl border border-slate-700 p-6 shadow-sm h-full">
-            <h2 className="font-display text-lg font-semibold text-slate-100 mb-4 flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-emerald-400" strokeWidth={1.5} />
+          <div className="card p-6 h-full">
+            <h2 className="font-display text-lg font-semibold text-ink-800 mb-4 flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-emerald-600" strokeWidth={1.5} />
               {t('admin.quickStats') || 'Quick Stats'}
             </h2>
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-3 bg-slate-800 rounded-xl border border-slate-700">
+              <div className="flex items-center justify-between p-3 bg-parchment-100 rounded-xl border border-parchment-200">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-lavender-900/30 text-lavender-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-lavender-100 text-lavender-600">
                     <Users className="h-4 w-4" strokeWidth={1.5} />
                   </div>
-                  <span className="font-medium text-slate-300">{t('admin.totalUsers') || 'Total Users'}</span>
+                  <span className="font-medium text-ink-700">{t('admin.totalUsers') || 'Total Users'}</span>
                 </div>
-                <span className="font-display text-xl font-bold text-slate-50">{stats?.userCount || 0}</span>
+                <span className="font-display text-xl font-bold text-ink-800">{stats?.userCount || 0}</span>
               </div>
-              <div className="flex items-center justify-between p-3 bg-slate-800 rounded-xl border border-slate-700">
+              <div className="flex items-center justify-between p-3 bg-parchment-100 rounded-xl border border-parchment-200">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-900/30 text-red-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-100 text-red-600">
                     <Heart className="h-4 w-4" strokeWidth={1.5} />
                   </div>
-                  <span className="font-medium text-slate-300">{t('admin.pendingPrayers') || 'Pending Prayers'}</span>
+                  <span className="font-medium text-ink-700">{t('admin.pendingPrayers') || 'Pending Prayers'}</span>
                 </div>
-                <span className="font-display text-xl font-bold text-slate-50">{pendingPrayers}</span>
+                <span className="font-display text-xl font-bold text-ink-800">{pendingPrayers}</span>
               </div>
-              <div className="flex items-center justify-between p-3 bg-slate-800 rounded-xl border border-slate-700">
+              <div className="flex items-center justify-between p-3 bg-parchment-100 rounded-xl border border-parchment-200">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-900/30 text-blue-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
                     <Calendar className="h-4 w-4" strokeWidth={1.5} />
                   </div>
-                  <span className="font-medium text-slate-300">{t('admin.pendingAppointments') || 'Pending Appointments'}</span>
+                  <span className="font-medium text-ink-700">{t('admin.pendingAppointments') || 'Pending Appointments'}</span>
                 </div>
-                <span className="font-display text-xl font-bold text-slate-50">{pendingAppointments}</span>
+                <span className="font-display text-xl font-bold text-ink-800">{pendingAppointments}</span>
               </div>
-              <div className="flex items-center justify-between p-3 bg-slate-800 rounded-xl border border-slate-700">
+              <div className="flex items-center justify-between p-3 bg-parchment-100 rounded-xl border border-parchment-200">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-900/30 text-amber-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 text-amber-600">
                     <FileText className="h-4 w-4" strokeWidth={1.5} />
                   </div>
-                  <span className="font-medium text-slate-300">{t('admin.pendingTestimonies') || 'Pending Testimonies'}</span>
+                  <span className="font-medium text-ink-700">{t('admin.pendingTestimonies') || 'Pending Testimonies'}</span>
                 </div>
-                <span className="font-display text-xl font-bold text-slate-50">{pendingTestimonies}</span>
+                <span className="font-display text-xl font-bold text-ink-800">{pendingTestimonies}</span>
               </div>
-              <div className="flex items-center justify-between p-3 bg-slate-800 rounded-xl border border-slate-700">
+              <div className="flex items-center justify-between p-3 bg-parchment-100 rounded-xl border border-parchment-200">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-900/30 text-emerald-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600">
                     <CheckCircle className="h-4 w-4" strokeWidth={1.5} />
                   </div>
-                  <span className="font-medium text-slate-300">{t('admin.approvedTestimonies') || 'Approved Testimonies'}</span>
+                  <span className="font-medium text-ink-700">{t('admin.approvedTestimonies') || 'Approved Testimonies'}</span>
                 </div>
-                <span className="font-display text-xl font-bold text-slate-50">{approvedTestimonies}</span>
+                <span className="font-display text-xl font-bold text-ink-800">{approvedTestimonies}</span>
               </div>
-              <div className="flex items-center justify-between p-3 bg-slate-800 rounded-xl border border-slate-700">
+              <div className="flex items-center justify-between p-3 bg-parchment-100 rounded-xl border border-parchment-200">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-lavender-900/30 text-lavender-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-lavender-100 text-lavender-600">
                     <Sparkles className="h-4 w-4" strokeWidth={1.5} />
                   </div>
-                  <span className="font-medium text-slate-300">{t('admin.totalPosts') || 'Total Posts'}</span>
+                  <span className="font-medium text-ink-700">{t('admin.totalPosts') || 'Total Posts'}</span>
                 </div>
-                <span className="font-display text-xl font-bold text-slate-50">{totalPosts}</span>
+                <span className="font-display text-xl font-bold text-ink-800">{totalPosts}</span>
               </div>
             </div>
           </div>
