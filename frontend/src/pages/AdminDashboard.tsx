@@ -191,7 +191,7 @@ export default function AdminDashboard() {
   const recentTestimonies = stats?.testimonies.slice(0, 5) || [];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8 bg-parchment-50 min-h-screen">
+    <div className="max-w-7xl mx-auto px-4 py-8 space-y-8 bg-parchment-50 min-h-screen pt-16">
       <div>
         <h1 className="font-display text-3xl font-bold text-ink-800">{t('admin.dashboard') || 'Admin Dashboard'}</h1>
         <p className="text-d-body text-ink-500 mt-1">{t('admin.overview') || 'Overview of your application analytics and activity'}</p>
