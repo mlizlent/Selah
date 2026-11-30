@@ -166,6 +166,11 @@
     "addBookmark": "Add bookmark",
     "removeBookmark": "Remove bookmark",
     "copyVerse": "Copy verse",
-    "closeBookPicker": "Close book picker"
+    "closeBookPicker": "Close book picker",
+    "tableOfContents": "Table of Contents",
+    "closeTableOfContents": "Close table of contents",
+    "chapters": "chapters",
+    "totalBooks": "Total books:",
+    "totalChapters": "Total chapters:"
   }
 }

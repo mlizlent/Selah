@@ -688,9 +688,15 @@ async function bootstrap() {
   console.log('[server] GROQ_MODEL:', GROQ_MODEL);
 
   const hasDist = await access(DIST_DIR).then(() => true).catch(() => false);
-  if (hasDist) {
-    // Bible static files with aggressive caching (must be before SPA fallback)
-    const BIBLE_DIR = path.join(DIST_DIR, 'bible');
+  if (!hasDist) {
+    console.warn('[server] DIST_DIR not found:', DIST_DIR, '- static file serving disabled');
+    return;
+  }
+
+  // Bible static files with aggressive caching (must be before SPA fallback)
+  const BIBLE_DIR = path.join(DIST_DIR, 'bible');
+  const hasBible = await access(BIBLE_DIR).then(() => true).catch(() => false);
+  if (hasBible) {
     app.use('/bible', express.static(BIBLE_DIR, {
       maxAge: '31536000',
       immutable: true,
@@ -699,15 +705,18 @@ async function bootstrap() {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       }
     }));
-
-    app.use(express.static(DIST_DIR, {
-      maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0,
-      etag: true,
-    }));
-    app.use((_req, res) => {
-      res.sendFile(path.join(DIST_DIR, 'index.html'));
-    });
+    console.log('[server] Bible static files served from:', BIBLE_DIR);
+  } else {
+    console.warn('[server] Bible directory not found:', BIBLE_DIR, '- /bible/* requests will fallback to SPA');
   }
+
+  app.use(express.static(DIST_DIR, {
+    maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0,
+    etag: true,
+  }));
+  app.use((_req, res) => {
+    res.sendFile(path.join(DIST_DIR, 'index.html'));
+  });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

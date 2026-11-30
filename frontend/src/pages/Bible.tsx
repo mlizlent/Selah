@@ -50,6 +50,7 @@ export default function Bible() {
   const [error, setError] = useState<string | null>(null);
   const [showBookPicker, setShowBookPicker] = useState(false);
   const [showChapterPicker, setShowChapterPicker] = useState(false);
+  const [showTableOfContents, setShowTableOfContents] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<BibleVerse[] | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -337,6 +338,7 @@ export default function Bible() {
                     setShowChapterPicker((s) => !s);
                     setShowBookPicker(false);
                     setShowBookmarks(false);
+                    setShowTableOfContents(false);
                   }}
                   className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-d-label font-medium transition-colors ${
                     showChapterPicker
@@ -348,11 +350,30 @@ export default function Bible() {
                 </button>
                 <button
                   onClick={() => {
+                    setShowTableOfContents((s) => !s);
+                    setShowBookPicker(false);
+                    setShowChapterPicker(false);
+                    setShowBookmarks(false);
+                  }}
+                  className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-d-label font-medium transition-colors ${
+                    showTableOfContents
+                      ? 'border-gold-400/60 bg-gold-400/10 text-gold-600'
+                      : 'border-parchment-200 bg-parchment-50 text-ink-600 hover:border-gold-400/60 hover:text-gold-600'
+                  }`}
+                >
+                  <Scale className="h-3.5 w-3.5" />
+                  {t('bible.tableOfContents')}
+                </button>
+              </div>
+              <div className="mt-3">
+                <button
+                  onClick={() => {
                     setShowBookmarks((s) => !s);
                     setShowBookPicker(false);
                     setShowChapterPicker(false);
+                    setShowTableOfContents(false);
                   }}
-                  className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-d-label font-medium transition-colors ${
+                  className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-d-label font-medium transition-colors ${
                     showBookmarks
                       ? 'border-gold-400/60 bg-gold-400/10 text-gold-600'
                       : 'border-parchment-200 bg-parchment-50 text-ink-600 hover:border-gold-400/60 hover:text-gold-600'
@@ -536,6 +557,71 @@ export default function Bible() {
                     })}
                   </div>
                 )}
+              </div>
+            )}
+
+            {showTableOfContents && (
+              <div className="card mb-6 max-h-[500px] overflow-y-auto p-6">
+                <div className="mb-5 flex items-center justify-between">
+                  <h2 className="font-display text-d-title font-semibold text-ink-800">{t('bible.tableOfContents')}</h2>
+                  <button
+                    onClick={() => setShowTableOfContents(false)}
+                    className="rounded-full p-2 text-ink-500 transition-colors hover:bg-parchment-100"
+                    aria-label={t('bible.closeTableOfContents')}
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+                <div className="space-y-6">
+                  <div>
+                    <p className="eyebrow mb-3">{t('bible.oldTestament')}</p>
+                    <div className="space-y-2">
+                      {OT_BOOKS.map((book) => (
+                        <button
+                          key={book.name}
+                          onClick={() => goToChapter(book, 1)}
+                          className="group w-full flex items-center justify-between rounded-xl border border-parchment-200 bg-parchment-50 px-4 py-3 text-left transition-all hover:border-lavender-300 hover:bg-lavender-50"
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-lavender-100 text-d-label font-semibold text-lavender-700">{book.bookId}</span>
+                            <div>
+                              <p className="font-display text-d-body font-semibold text-ink-800">{book.name}</p>
+                              <p className="text-d-label text-ink-500">{book.chapters} {t('bible.chapters')}</p>
+                            </div>
+                          </div>
+                          <ChevronRight className="h-5 w-5 text-ink-400 group-hover:text-lavender-600 transition-colors" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <p className="eyebrow mb-3">{t('bible.newTestament')}</p>
+                    <div className="space-y-2">
+                      {NT_BOOKS.map((book) => (
+                        <button
+                          key={book.name}
+                          onClick={() => goToChapter(book, 1)}
+                          className="group w-full flex items-center justify-between rounded-xl border border-parchment-200 bg-parchment-50 px-4 py-3 text-left transition-all hover:border-lavender-300 hover:bg-lavender-50"
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-100 text-d-label font-semibold text-gold-700">{book.bookId - 39}</span>
+                            <div>
+                              <p className="font-display text-d-body font-semibold text-ink-800">{book.name}</p>
+                              <p className="text-d-label text-ink-500">{book.chapters} {t('bible.chapters')}</p>
+                            </div>
+                          </div>
+                          <ChevronRight className="h-5 w-5 text-ink-400 group-hover:text-lavender-600 transition-colors" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-6 pt-4 border-t border-parchment-200 text-center">
+                  <p className="text-d-label text-ink-500">
+                    {t('bible.totalBooks')} <span className="font-semibold text-ink-700">{BIBLE_BOOKS.length}</span>
+                    {t('bible.totalChapters')} <span className="font-semibold text-ink-700">{BIBLE_BOOKS.reduce((sum, b) => sum + b.chapters, 0)}</span>
+                  </p>
+                </div>
               </div>
             )}
 

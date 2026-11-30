@@ -166,6 +166,11 @@
     "addBookmark": "Ongeza alamisho",
     "removeBookmark": "Ondoa alamisho",
     "copyVerse": "Nakili aya",
-    "closeBookPicker": "Funga kichaguzi cha vitabu"
+    "closeBookPicker": "Funga kichaguzi cha vitabu",
+    "tableOfContents": "Orodha ya Vifungu",
+    "closeTableOfContents": "Funga orodha ya vifungu",
+    "chapters": "sura",
+    "totalBooks": "Jumla ya vitabu:",
+    "totalChapters": "Jumla ya sura:"
   }
 }
