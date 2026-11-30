@@ -149,7 +149,11 @@ app.use((req, res, next) => {
 });
 
 // ---- Bible static files (aggressive caching) ----
-const BIBLE_DIR = path.resolve(process.cwd(), 'frontend/public/bible');
+// In production, files are in DIST_DIR/bible (copied from public by Vite)
+// In development, files are in frontend/public/bible
+const BIBLE_DIR_DEV = path.resolve(process.cwd(), 'frontend/public/bible');
+const BIBLE_DIR_PROD = path.resolve(process.cwd(), 'frontend/dist/bible');
+const BIBLE_DIR = process.env.NODE_ENV === 'production' ? BIBLE_DIR_PROD : BIBLE_DIR_DEV;
 app.use('/bible', express.static(BIBLE_DIR, {
   maxAge: '31536000',
   immutable: true,

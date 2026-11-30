@@ -25,6 +25,11 @@ export default defineConfig({
         changeOrigin: true,
         credentials: true,
       },
+      '/bible': {
+        target: 'http://localhost:5178',
+        changeOrigin: true,
+        credentials: true,
+      },
     },
   },
 });
