@@ -1,8 +1,8 @@
-import { Heart, HandHeart, MessageCircleHeart, Quote, Megaphone, BookOpen, Sparkles, Menu, X, User, LogOut, Languages } from 'lucide-react';
+import { Heart, HandHeart, MessageCircleHeart, Quote, Megaphone, BookOpen, Sparkles, Menu, X, User, LogOut, Languages, BarChart2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export type Page = 'home' | 'request' | 'companion' | 'testimonies' | 'whats popping' | 'priestess' | 'bible' | 'my requests' | 'login';
+export type Page = 'home' | 'request' | 'companion' | 'testimonies' | 'whats popping' | 'priestess' | 'bible' | 'my requests' | 'login' | 'admin dashboard';
 
 interface NavProps {
   page: Page;
@@ -125,6 +125,21 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
                   <Sparkles className="h-4 w-4" strokeWidth={1.5} />
                 </span>
                 {t('nav.priestess')}
+              </button>
+            )}
+            {isAdmin && (
+              <button
+                onClick={() => go('admin dashboard')}
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-d-body font-medium transition-all ${
+                  page === 'admin dashboard'
+                    ? 'bg-lavender-100 text-lavender-700 shadow-[inset_0_-2px_0_0_#c8a2ff]'
+                    : 'text-ink-700 hover:bg-lavender-50/70 hover:text-lavender-700'
+                }`}
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lavender-50 text-lavender-600">
+                  <BarChart2 className="h-4 w-4" strokeWidth={1.5} />
+                </span>
+                {t('nav.adminDashboard')}
               </button>
             )}
             {user && (

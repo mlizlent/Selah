@@ -426,17 +426,19 @@ app.delete('/api/posts/:id', isAdmin, async (req, res) => {
 
 app.get('/api/admin/dashboard', isAdmin, async (_req, res) => {
   try {
-    const [prayers, appts, tests, posts] = await Promise.all([
+    const [prayers, appts, tests, posts, userCount] = await Promise.all([
       query(`SELECT * FROM prayer_requests ORDER BY created_at DESC`),
       query(`SELECT * FROM appointments ORDER BY created_at DESC`),
       query(`SELECT * FROM testimonies ORDER BY created_at DESC`),
       query(`SELECT id, title, body, created_at FROM priestess_posts ORDER BY created_at DESC`),
+      query(`SELECT COUNT(*) as count FROM users`),
     ]);
     return sendJson(res, 200, {
       prayerRequests: prayers.rows,
       appointments: appts.rows,
       testimonies: tests.rows,
       posts: posts.rows,
+      userCount: Number(userCount.rows[0]?.count || 0),
     });
   } catch (err) {
     console.error('[admin:dashboard]', err);

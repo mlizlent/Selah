@@ -17,6 +17,7 @@ const LazyPriestess = lazy(() => import('@/pages/Priestess'));
 const LazyWhatsPopping = lazy(() => import('@/pages/WhatsPopping'));
 const LazyPrayerRequest = lazy(() => import('@/pages/PrayerRequest'));
 const LazyMyRequests = lazy(() => import('@/pages/MyRequests'));
+const LazyAdminDashboard = lazy(() => import('@/pages/AdminDashboard'));
 
 const PageErrorFallback = ({ page }: { page: string }) => {
   const { t } = useTranslation();
@@ -39,9 +40,9 @@ const PageErrorFallback = ({ page }: { page: string }) => {
   );
 };
 
-type ExtendedPage = Page | 'my requests' | 'login';
+type ExtendedPage = Page | 'my requests' | 'login' | 'admin dashboard';
 
-const ALL_PAGES: ExtendedPage[] = ['home', 'request', 'companion', 'testimonies', 'whats popping', 'priestess', 'bible', 'my requests', 'login'];
+const ALL_PAGES: ExtendedPage[] = ['home', 'request', 'companion', 'testimonies', 'whats popping', 'priestess', 'bible', 'my requests', 'login', 'admin dashboard'];
 
 function getInitialPage(): ExtendedPage {
   try {
@@ -72,10 +73,13 @@ function AppContent() {
   }, [page]);
 
   useEffect(() => {
-    if (!loading && page !== 'home' && page !== 'login' && !user) {
+    if (!loading && page !== 'home' && page !== 'login' && page !== 'admin dashboard' && !user) {
       setShowAccount(true);
     }
     if (checkedAdmin && page === 'priestess' && !isAdmin) {
+      setPage('home');
+    }
+    if (checkedAdmin && page === 'admin dashboard' && !isAdmin) {
       setPage('home');
     }
     if (checkedAdmin && !loading && page === 'login' && user) {
@@ -96,6 +100,10 @@ function AppContent() {
     if (loading) return;
     if (user) {
       if (p === 'priestess' && !isAdmin && checkedAdmin) {
+        setPage('home');
+        return;
+      }
+      if (p === 'admin dashboard' && !isAdmin && checkedAdmin) {
         setPage('home');
         return;
       }
@@ -150,6 +158,12 @@ function AppContent() {
         return (
           <Suspense fallback={<div className="py-12"><CardSkeleton /></div>}>
             <LazyMyRequests />
+          </Suspense>
+        );
+      case 'admin dashboard':
+        return (
+          <Suspense fallback={<div className="py-12"><CardSkeleton /></div>}>
+            <LazyAdminDashboard />
           </Suspense>
         );
       case 'login':
