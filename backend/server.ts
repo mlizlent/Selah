@@ -148,20 +148,19 @@ app.use((req, res, next) => {
   next();
 });
 
-// ---- Bible static files (aggressive caching) ----
-// In production, files are in DIST_DIR/bible (copied from public by Vite)
-// In development, files are in frontend/public/bible
-const BIBLE_DIR_DEV = path.resolve(process.cwd(), 'frontend/public/bible');
-const BIBLE_DIR_PROD = path.resolve(process.cwd(), 'frontend/dist/bible');
-const BIBLE_DIR = process.env.NODE_ENV === 'production' ? BIBLE_DIR_PROD : BIBLE_DIR_DEV;
-app.use('/bible', express.static(BIBLE_DIR, {
-  maxAge: '31536000',
-  immutable: true,
-  etag: true,
-  setHeaders: (res) => {
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-  }
-}));
+// ---- Bible static files (development) ----
+// In development, Vite proxies /bible to this server
+if (process.env.NODE_ENV !== 'production') {
+  const BIBLE_DIR_DEV = path.resolve(process.cwd(), 'frontend/public/bible');
+  app.use('/bible', express.static(BIBLE_DIR_DEV, {
+    maxAge: '31536000',
+    immutable: true,
+    etag: true,
+    setHeaders: (res) => {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    }
+  }));
+}
 
 // ---- Auth ----
 
@@ -686,6 +685,17 @@ async function bootstrap() {
 
   const hasDist = await access(DIST_DIR).then(() => true).catch(() => false);
   if (hasDist) {
+    // Bible static files with aggressive caching (must be before SPA fallback)
+    const BIBLE_DIR = path.join(DIST_DIR, 'bible');
+    app.use('/bible', express.static(BIBLE_DIR, {
+      maxAge: '31536000',
+      immutable: true,
+      etag: true,
+      setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    }));
+
     app.use(express.static(DIST_DIR, {
       maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0,
       etag: true,
