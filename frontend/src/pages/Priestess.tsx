@@ -17,6 +17,9 @@ import {
   Plus,
   Pencil,
   Trash2,
+  AlertTriangle,
+  Eye,
+  Shield,
   type LucideIcon,
 } from 'lucide-react';
 import { PRAYER_CATEGORIES } from '@/lib/supabase';
@@ -25,15 +28,17 @@ import ConfirmDialog from '@/components/ConfirmDialog';
 import { CardSkeleton } from '@/components/Skeletons';
 import { api } from '@/lib/api';
 
-type Tab = 'prayer' | 'appointments' | 'testimonies' | 'posts';
+type Tab = 'prayer' | 'appointments' | 'testimonies' | 'moderation' | 'posts';
 
 export default function Priestess() {
   const [tab, setTab] = useState<Tab>('prayer');
   const [requests, setRequests] = useState<PrayerRequest[]>([]);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [testimonies, setTestimonies] = useState<Testimony[]>([]);
+  const [moderationQueue, setModerationQueue] = useState<Testimony[]>([]);
   const [posts, setPosts] = useState<PriestessPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [moderationLoading, setModerationLoading] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -54,13 +59,31 @@ export default function Priestess() {
     setLoading(false);
   }, []);
 
+  const loadModerationQueue = useCallback(async () => {
+    setModerationLoading(true);
+    try {
+      const data = await api.get<{ queue: Testimony[] }>('/api/admin/testimonies/queue');
+      setModerationQueue(data.queue || []);
+    } catch {
+      setModerationQueue([]);
+    }
+    setModerationLoading(false);
+  }, []);
+
   useEffect(() => {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (tab === 'moderation') {
+      loadModerationQueue();
+    }
+  }, [tab, loadModerationQueue]);
+
   const pendingCount = requests.filter((r) => r.status === 'pending').length;
   const pendingAppts = appointments.filter((a) => a.status === 'pending').length;
-  const pendingTestimonies = testimonies.filter((t) => !t.approved).length;
+  const pendingTestimonies = testimonies.filter((t) => t.status === 'pending' || t.crisis_flagged).length;
+  const moderationCount = moderationQueue.length;
 
   return (
     <div className="mx-auto max-w-5xl px-6 pt-8 pb-24">
@@ -70,8 +93,8 @@ export default function Priestess() {
           <h1 className="font-display text-d-headline font-medium text-ink-800 sm:text-d-headline">Priestess Dashboard</h1>
           <p className="mt-1 text-d-body text-ink-500">Tend the queue. Pray. Respond. Approve.</p>
         </div>
-        <button onClick={load} className="btn-ghost py-2.5">
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+        <button onClick={tab === 'moderation' ? loadModerationQueue : load} className="btn-ghost py-2.5">
+          <RefreshCw className={`h-4 w-4 ${loading || moderationLoading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
       </div>
@@ -81,10 +104,11 @@ export default function Priestess() {
         <TabButton active={tab === 'prayer'} onClick={() => setTab('prayer')} icon={Inbox} label="Prayer Queue" badge={pendingCount} />
         <TabButton active={tab === 'appointments'} onClick={() => setTab('appointments')} icon={CalendarHeart} label="Appointments" badge={pendingAppts} />
         <TabButton active={tab === 'testimonies'} onClick={() => setTab('testimonies')} icon={BookOpen} label="Testimonies" badge={pendingTestimonies} />
+        <TabButton active={tab === 'moderation'} onClick={() => setTab('moderation')} icon={Shield} label="Moderation" badge={moderationCount} />
         <TabButton active={tab === 'posts'} onClick={() => setTab('posts')} icon={Megaphone} label="Posts" badge={posts.length} />
       </div>
 
-      {loading ? (
+      {loading && tab !== 'moderation' ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <CardSkeleton />
           <CardSkeleton />
@@ -94,10 +118,12 @@ export default function Priestess() {
         <PrayerQueue requests={requests} onUpdate={load} />
       ) : tab === 'appointments' ? (
         <AppointmentList appointments={appointments} onUpdate={load} />
-      ) : tab === 'posts' ? (
-        <PriestessPosts posts={posts} onUpdate={load} />
-      ) : (
+      ) : tab === 'testimonies' ? (
         <TestimonyReview testimonies={testimonies} onUpdate={load} />
+      ) : tab === 'moderation' ? (
+        <ModerationQueue queue={moderationQueue} loading={moderationLoading} onUpdate={loadModerationQueue} />
+      ) : (
+        <PriestessPosts posts={posts} onUpdate={load} />
       )}
     </div>
   );
@@ -375,6 +401,454 @@ function AppointmentList({ appointments, onUpdate }: { appointments: Appointment
   );
 }
 
+function TestimonyReview({ testimonies, onUpdate }: { testimonies: Testimony[]; onUpdate: () => void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [showRejectConfirm, setShowRejectConfirm] = useState(false);
+  const [rejectTarget, setRejectTarget] = useState<string | null>(null);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [clearBusy, setClearBusy] = useState(false);
+  const [clearMessage, setClearMessage] = useState<string | null>(null);
+
+  const approve = async (id: string) => {
+    setBusy(id);
+    try {
+      await api.patch(`/api/admin/testimonies/${id}`, { action: 'approve' });
+      onUpdate();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const reject = async (id: string) => {
+    setBusy(id);
+    try {
+      await api.patch(`/api/admin/testimonies/${id}`, { action: 'reject', reason: 'Rejected by moderator' });
+      onUpdate();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const askReject = (id: string) => {
+    setRejectTarget(id);
+    setShowRejectConfirm(true);
+  };
+
+  const confirmReject = () => {
+    if (rejectTarget) reject(rejectTarget);
+    setShowRejectConfirm(false);
+    setRejectTarget(null);
+  };
+
+  const handleClearAll = async () => {
+    setClearBusy(true);
+    setClearMessage(null);
+    try {
+      await api.post('/api/admin/clear-testimonies');
+      setClearMessage('All testimonies cleared.');
+      onUpdate();
+    } catch {
+      setClearMessage('Failed to clear testimonies.');
+    }
+    setClearBusy(false);
+  };
+
+  if (testimonies.length === 0) {
+    return <EmptyState icon={BookOpen} title="No testimonies yet" desc="When someone shares their story, it will appear here for review." />;
+  }
+
+  const pending = testimonies.filter((t) => t.status === 'pending' || t.crisis_flagged);
+  const approved = testimonies.filter((t) => t.status === 'approved');
+  const rejected = testimonies.filter((t) => t.status === 'rejected' || t.status === 'removed');
+
+  return (
+    <div className="space-y-8">
+      {pending.length > 0 && (
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="flex items-center gap-2 font-display text-d-title font-semibold text-ink-800">
+              <Sparkles className="h-4 w-4 text-gold-500" />
+              Awaiting review ({pending.length})
+            </h3>
+            <button
+              onClick={() => setShowClearConfirm(true)}
+              disabled={clearBusy}
+              className="btn-ghost py-2 text-d-label text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Clear all
+            </button>
+          </div>
+          <div className="space-y-4">
+            {pending.map((t) => (
+              <div key={t.id} className={`card p-5 ${t.crisis_flagged ? 'border-red-400/40' : 'border-gold-400/40'}`}>
+                {t.crisis_flagged && (
+                  <div className="mb-3 flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-xl">
+                    <AlertTriangle className="h-5 w-5 text-red-600 flex-shrink-0" />
+                    <span className="text-d-label font-medium text-red-800">Crisis Flagged — Priority Review</span>
+                  </div>
+                )}
+                <h4 className="font-display text-d-body font-semibold text-ink-800">{t.title}</h4>
+                <p className="mt-2 text-d-body leading-relaxed text-ink-600">{t.body}</p>
+                <p className="mt-2 text-d-label text-ink-400">
+                  {t.author_name || 'Anonymous'} · {new Date(t.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+                  {t.reports_count > 0 && <span className="ml-2 px-2 py-0.5 bg-amber-100 text-amber-700 text-xs rounded">{t.reports_count} reports</span>}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button onClick={() => approve(t.id)} disabled={busy === t.id} className="btn-primary py-2.5 text-d-label">
+                    {busy === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                    Approve
+                  </button>
+                  <button onClick={() => askReject(t.id)} disabled={busy === t.id} className="btn-ghost py-2.5 text-d-label">
+                    {busy === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
+                    Reject
+                  </button>
+                  <button onClick={() => askReject(t.id)} disabled={busy === t.id} className="btn-ghost py-2.5 text-d-label text-red-600 hover:text-red-700">
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Remove
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {approved.length > 0 && (
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="flex items-center gap-2 font-display text-d-title font-semibold text-ink-800">
+              <CheckCircle2 className="h-4 w-4 text-lavender-500" />
+              Published ({approved.length})
+            </h3>
+            <button
+              onClick={() => setShowClearConfirm(true)}
+              disabled={clearBusy}
+              className="btn-ghost py-2 text-d-label text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Clear all
+            </button>
+          </div>
+          <div className="space-y-3">
+            {approved.map((t) => (
+              <div key={t.id} className="card p-4 opacity-75">
+                <h4 className="font-display text-d-body font-semibold text-ink-700">{t.title}</h4>
+                <p className="mt-1 text-d-label text-ink-400">
+                  {t.author_name || 'Anonymous'} · {new Date(t.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {rejected.length > 0 && (
+        <div>
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="flex items-center gap-2 font-display text-d-title font-semibold text-ink-800">
+              <X className="h-4 w-4 text-red-500" />
+              Rejected / Removed ({rejected.length})
+            </h3>
+          </div>
+          <div className="space-y-3">
+            {rejected.map((t) => (
+              <div key={t.id} className="card p-4 opacity-50">
+                <h4 className="font-display text-d-body font-semibold text-ink-600">{t.title}</h4>
+                <p className="mt-1 text-d-label text-ink-400">
+                  {t.author_name || 'Anonymous'} · {new Date(t.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+                  <span className={`ml-2 px-2 py-0.5 text-xs rounded ${
+                    t.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-parchment-200 text-ink-500'
+                  }`}>
+                    {t.status}
+                  </span>
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={showRejectConfirm}
+        title="Reject testimony?"
+        message="This will mark the testimony as rejected. The author will see this status."
+        confirmLabel="Reject"
+        cancelLabel="Cancel"
+        onConfirm={confirmReject}
+        onCancel={() => { setShowRejectConfirm(false); setRejectTarget(null); }}
+        danger
+      />
+
+      <ConfirmDialog
+        open={showClearConfirm}
+        title="Clear all testimonies?"
+        message="This will permanently delete all testimonies from the database. This action cannot be undone."
+        confirmLabel="Clear all"
+        cancelLabel="Cancel"
+        onConfirm={() => { setShowClearConfirm(false); handleClearAll(); }}
+        onCancel={() => setShowClearConfirm(false)}
+        danger
+      />
+
+      {clearMessage && (
+        <div className="fixed bottom-6 right-6 z-50 rounded-xl border border-parchment-200 bg-parchment-50 px-5 py-3 text-d-body shadow-lg">
+          {clearMessage}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ModerationQueue({ queue, loading, onUpdate }: { queue: Testimony[]; loading: boolean; onUpdate: () => void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [showRejectConfirm, setShowRejectConfirm] = useState(false);
+  const [rejectTarget, setRejectTarget] = useState<{ id: string; reason: string } | null>(null);
+  const [showRemoveConfirm, setShowRemoveConfirm] = useState(false);
+  const [removeTarget, setRemoveTarget] = useState<string | null>(null);
+  const [showDismissConfirm, setShowDismissConfirm] = useState(false);
+  const [dismissTarget, setDismissTarget] = useState<string | null>(null);
+  const [showAuthorInfo, setShowAuthorInfo] = useState<{ testimonyId: string; testimonyTitle: string } | null>(null);
+  const [authorInfo, setAuthorInfo] = useState<{ author_name: string | null; user_id: string | null; email?: string; username?: string } | null>(null);
+
+  if (loading) {
+    return (
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <CardSkeleton />
+        <CardSkeleton />
+        <CardSkeleton />
+      </div>
+    );
+  }
+
+  const crisisItems = queue.filter((t) => t.crisis_flagged);
+  const reportedItems = queue.filter((t) => t.reports_count > 0 && !t.crisis_flagged);
+  const pendingItems = queue.filter((t) => t.status === 'pending' && !t.crisis_flagged && t.reports_count === 0);
+
+  const approve = async (id: string) => {
+    setBusy(id);
+    try {
+      await api.patch(`/api/admin/testimonies/${id}`, { action: 'approve' });
+      onUpdate();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const reject = async (id: string, reason: string) => {
+    setBusy(id);
+    try {
+      await api.patch(`/api/admin/testimonies/${id}`, { action: 'reject', reason });
+      onUpdate();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const remove = async (id: string) => {
+    setBusy(id);
+    try {
+      await api.patch(`/api/admin/testimonies/${id}`, { action: 'remove', reason: 'Removed by moderator' });
+      onUpdate();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const dismissReports = async (id: string) => {
+    setBusy(id);
+    try {
+      await api.patch(`/api/admin/testimonies/${id}`, { action: 'dismiss_reports' });
+      onUpdate();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const viewAuthor = async (testimonyId: string, testimonyTitle: string) => {
+    try {
+      const res = await api.get<{ author: { author_name: string | null; user_id: string | null; email?: string; username?: string } }>(`/api/admin/testimonies/${testimonyId}/author`);
+      setAuthorInfo(res.author);
+      setShowAuthorInfo({ testimonyId, testimonyTitle });
+    } catch {
+      // ignore
+    }
+  };
+
+  const getStatusBadge = (t: Testimony) => {
+    if (t.crisis_flagged) return { label: 'CRISIS', color: 'bg-red-100 text-red-700', icon: <AlertTriangle className="h-3 w-3" /> };
+    if (t.reports_count > 0) return { label: `${t.reports_count} Reports`, color: 'bg-amber-100 text-amber-700', icon: <Shield className="h-3 w-3" /> };
+    return { label: 'Pending', color: 'bg-blue-100 text-blue-700', icon: <Clock className="h-3 w-3" /> };
+  };
+
+  const renderQueueSection = (title: string, items: Testimony[], Icon: LucideIcon, iconColor: string) => {
+    if (items.length === 0) return null;
+    return (
+      <div className="mb-8">
+        <div className="mb-3 flex items-center justify-between">
+          <h3 className="flex items-center gap-2 font-display text-d-title font-semibold text-ink-800">
+            <Icon className={`h-4 w-4 ${iconColor}`} />
+            {title} ({items.length})
+          </h3>
+        </div>
+        <div className="space-y-4">
+          {items.map((t) => {
+            const badge = getStatusBadge(t);
+            return (
+              <div key={t.id} className={`card p-5 ${t.crisis_flagged ? 'border-red-400/40' : ''}`}>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                      <span className={`inline-flex items-center gap-1.5 rounded-full ${badge.color} px-2.5 py-1 text-d-label font-medium`}>
+                        {badge.icon}
+                        {badge.label}
+                      </span>
+                      <span className="text-d-label text-ink-400">
+                        {new Date(t.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+                      </span>
+                    </div>
+                    <h4 className="font-display text-d-body font-semibold text-ink-800">{t.title}</h4>
+                    <p className="mt-2 text-d-body leading-relaxed text-ink-600 line-clamp-3">{t.body}</p>
+                    <p className="mt-2 text-d-label text-ink-400">
+                      {t.author_name || 'Anonymous'}
+                      {t.user_id && <span className="ml-2 text-ink-500">· Authenticated user</span>}
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-2 shrink-0">
+                    <button onClick={() => approve(t.id)} disabled={busy === t.id} className="btn-primary py-2 text-d-label w-full">
+                      {busy === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                      Approve
+                    </button>
+                    <button onClick={() => { setRejectTarget({ id: t.id, reason: '' }); setShowRejectConfirm(true); }} disabled={busy === t.id} className="btn-ghost py-2 text-d-label w-full">
+                      <X className="h-3.5 w-3.5" />
+                      Reject
+                    </button>
+                    <button onClick={() => { setRemoveTarget(t.id); setShowRemoveConfirm(true); }} disabled={busy === t.id} className="btn-ghost py-2 text-d-label text-red-600 hover:text-red-700 w-full">
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Remove
+                    </button>
+                    {t.reports_count > 0 && (
+                      <button onClick={() => { setDismissTarget(t.id); setShowDismissConfirm(true); }} disabled={busy === t.id} className="btn-ghost py-2 text-d-label text-amber-600 hover:text-amber-700 w-full">
+                        <Shield className="h-3.5 w-3.5" />
+                        Dismiss Reports
+                      </button>
+                    )}
+                    {t.crisis_flagged && t.user_id && (
+                      <button onClick={() => viewAuthor(t.id, t.title)} className="btn-ghost py-2 text-d-label text-lavender-600 hover:text-lavender-700 w-full">
+                        <Eye className="h-3.5 w-3.5" />
+                        View Author (Crisis)
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  if (queue.length === 0) {
+    return <EmptyState icon={Shield} title="Moderation queue is empty" desc="All testimonies are up to date. No pending, reported, or crisis-flagged items." />;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="mb-6 p-4 bg-parchment-50 rounded-xl border border-parchment-200">
+        <h3 className="font-display text-d-title font-semibold text-ink-800 flex items-center gap-2">
+          <Shield className="h-5 w-5 text-lavender-600" />
+          Moderation Queue
+        </h3>
+        <p className="mt-1 text-d-body text-ink-500">
+          Crisis-flagged items appear first, followed by reported items, then pending review.
+          <br />
+          <span className="text-amber-600 font-medium">For crisis-flagged items:</span> Consider reaching out if the author is identifiable and has consented to contact.
+        </p>
+      </div>
+
+      {renderQueueSection('Crisis Flagged', crisisItems, AlertTriangle, 'text-red-500')}
+      {renderQueueSection('Reported', reportedItems, Shield, 'text-amber-500')}
+      {renderQueueSection('Pending Review', pendingItems, Clock, 'text-blue-500')}
+
+      {/* Reject Confirm Dialog */}
+      <ConfirmDialog
+        open={showRejectConfirm}
+        title="Reject testimony?"
+        message="Enter a reason for rejection (will be visible to the author)."
+        confirmLabel="Reject"
+        cancelLabel="Cancel"
+        onConfirm={() => { if (rejectTarget) reject(rejectTarget.id, rejectTarget.reason); setShowRejectConfirm(false); setRejectTarget(null); }}
+        onCancel={() => { setShowRejectConfirm(false); setRejectTarget(null); }}
+        danger
+        customContent={
+          <input
+            value={rejectTarget?.reason || ''}
+            onChange={(e) => setRejectTarget({ ...rejectTarget!, reason: e.target.value })}
+            placeholder="Reason for rejection..."
+            className="input-field py-2 text-d-body"
+            maxLength={1000}
+            autoFocus
+          />
+        }
+      />
+
+      {/* Remove Confirm Dialog */}
+      <ConfirmDialog
+        open={showRemoveConfirm}
+        title="Remove testimony?"
+        message="This will mark the testimony as removed. It will not be visible to anyone."
+        confirmLabel="Remove"
+        cancelLabel="Cancel"
+        onConfirm={() => { if (removeTarget) remove(removeTarget); setShowRemoveConfirm(false); setRemoveTarget(null); }}
+        onCancel={() => { setShowRemoveConfirm(false); setRemoveTarget(null); }}
+        danger
+      />
+
+      {/* Dismiss Reports Confirm Dialog */}
+      <ConfirmDialog
+        open={showDismissConfirm}
+        title="Dismiss all reports?"
+        message="This will dismiss all reports on this testimony and reset the report count."
+        confirmLabel="Dismiss"
+        cancelLabel="Cancel"
+        onConfirm={() => { if (dismissTarget) dismissReports(dismissTarget); setShowDismissConfirm(false); setDismissTarget(null); }}
+        onCancel={() => { setShowDismissConfirm(false); setDismissTarget(null); }}
+      />
+
+      {/* Author Info Modal (for crisis follow-up) */}
+      {showAuthorInfo && authorInfo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 p-4 backdrop-blur-sm animate-fade-in">
+          <div className="card w-full max-w-md p-6 animate-fade-up">
+            <div className="mb-4 flex items-center gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-red-100 text-red-600">
+                <AlertTriangle className="h-4 w-4" />
+              </span>
+              <h3 className="font-display text-d-title font-semibold text-ink-800">Author Information (Crisis)</h3>
+            </div>
+            <div className="space-y-3 text-d-body text-ink-700">
+              <p><span className="font-medium">Display Name:</span> {authorInfo.author_name || 'Anonymous'}</p>
+              {authorInfo.user_id && (
+                <>
+                  <p><span className="font-medium">User ID:</span> {authorInfo.user_id}</p>
+                  {authorInfo.email && <p><span className="font-medium">Email:</span> {authorInfo.email}</p>}
+                  {authorInfo.username && <p><span className="font-medium">Username:</span> {authorInfo.username}</p>}
+                </>
+              )}
+            </div>
+            <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-d-label">
+              This information is provided for crisis follow-up only. Access has been logged in the audit trail.
+            </div>
+            <button onClick={() => { setShowAuthorInfo(null); setAuthorInfo(null); }} className="btn-primary mt-4 w-full">
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PriestessPosts({ posts, onUpdate }: { posts: PriestessPost[]; onUpdate: () => void }) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -570,167 +1044,6 @@ function PriestessPosts({ posts, onUpdate }: { posts: PriestessPost[]; onUpdate:
         open={showClearConfirm}
         title="Clear all posts?"
         message="This will permanently delete all posts from the community feed. This action cannot be undone."
-        confirmLabel="Clear all"
-        cancelLabel="Cancel"
-        onConfirm={() => { setShowClearConfirm(false); handleClearAll(); }}
-        onCancel={() => setShowClearConfirm(false)}
-        danger
-      />
-
-      {clearMessage && (
-        <div className="fixed bottom-6 right-6 z-50 rounded-xl border border-parchment-200 bg-parchment-50 px-5 py-3 text-d-body shadow-lg">
-          {clearMessage}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function TestimonyReview({ testimonies, onUpdate }: { testimonies: Testimony[]; onUpdate: () => void }) {
-  const [busy, setBusy] = useState<string | null>(null);
-  const [showRejectConfirm, setShowRejectConfirm] = useState(false);
-  const [rejectTarget, setRejectTarget] = useState<string | null>(null);
-  const [showClearConfirm, setShowClearConfirm] = useState(false);
-  const [clearBusy, setClearBusy] = useState(false);
-  const [clearMessage, setClearMessage] = useState<string | null>(null);
-
-  const approve = async (id: string) => {
-    setBusy(id);
-    try {
-      await api.patch(`/api/admin/testimonies/${id}`, { approved: true });
-      onUpdate();
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const reject = async (id: string) => {
-    setBusy(id);
-    try {
-      await api.del(`/api/admin/testimonies/${id}`);
-      onUpdate();
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const askReject = (id: string) => {
-    setRejectTarget(id);
-    setShowRejectConfirm(true);
-  };
-
-  const confirmReject = () => {
-    if (rejectTarget) reject(rejectTarget);
-    setShowRejectConfirm(false);
-    setRejectTarget(null);
-  };
-
-  const handleClearAll = async () => {
-    setClearBusy(true);
-    setClearMessage(null);
-    try {
-      await api.post('/api/admin/clear-testimonies');
-      setClearMessage('All testimonies cleared.');
-      onUpdate();
-    } catch {
-      setClearMessage('Failed to clear testimonies.');
-    }
-    setClearBusy(false);
-  };
-
-  if (testimonies.length === 0) {
-    return <EmptyState icon={BookOpen} title="No testimonies yet" desc="When someone shares their story, it will appear here for review." />;
-  }
-
-  const pending = testimonies.filter((t) => !t.approved);
-  const approved = testimonies.filter((t) => t.approved);
-
-  return (
-    <div className="space-y-8">
-      {pending.length > 0 && (
-        <div>
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 font-display text-d-title font-semibold text-ink-800">
-              <Sparkles className="h-4 w-4 text-gold-500" />
-              Awaiting review ({pending.length})
-            </h3>
-            <button
-              onClick={() => setShowClearConfirm(true)}
-              disabled={clearBusy}
-              className="btn-ghost py-2 text-d-label text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Clear all
-            </button>
-          </div>
-          <div className="space-y-4">
-            {pending.map((t) => (
-              <div key={t.id} className="card border-gold-400/40 p-5">
-                <h4 className="font-display text-d-body font-semibold text-ink-800">{t.title}</h4>
-                <p className="mt-2 text-d-body leading-relaxed text-ink-600">{t.body}</p>
-                <p className="mt-2 text-d-label text-ink-400">
-                  {t.author_name || 'Anonymous'} · {new Date(t.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}
-                </p>
-                <div className="mt-4 flex gap-2">
-                  <button onClick={() => approve(t.id)} disabled={busy === t.id} className="btn-primary py-2.5 text-d-label">
-                    {busy === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                    Approve
-                  </button>
-                  <button onClick={() => askReject(t.id)} disabled={busy === t.id} className="btn-ghost py-2.5 text-d-label">
-                    {busy === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
-                    Remove
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {approved.length > 0 && (
-        <div>
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 font-display text-d-title font-semibold text-ink-800">
-              <CheckCircle2 className="h-4 w-4 text-lavender-500" />
-              Published ({approved.length})
-            </h3>
-            <button
-              onClick={() => setShowClearConfirm(true)}
-              disabled={clearBusy}
-              className="btn-ghost py-2 text-d-label text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              Clear all
-            </button>
-          </div>
-          <div className="space-y-3">
-            {approved.map((t) => (
-              <div key={t.id} className="card p-4 opacity-75">
-                <h4 className="font-display text-d-body font-semibold text-ink-700">{t.title}</h4>
-                <p className="mt-1 text-d-label text-ink-400">
-                  {t.author_name || 'Anonymous'} · {new Date(t.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <ConfirmDialog
-        open={showRejectConfirm}
-        title="Remove testimony?"
-        message="This will permanently delete this testimony. This action cannot be undone."
-        confirmLabel="Remove"
-        cancelLabel="Cancel"
-        onConfirm={confirmReject}
-        onCancel={() => { setShowRejectConfirm(false); setRejectTarget(null); }}
-        danger
-      />
-
-      <ConfirmDialog
-        open={showClearConfirm}
-        title="Clear all testimonies?"
-        message="This will permanently delete all testimonies from the database. This action cannot be undone."
         confirmLabel="Clear all"
         cancelLabel="Cancel"
         onConfirm={() => { setShowClearConfirm(false); handleClearAll(); }}

@@ -1,4 +1,4 @@
-import { Heart } from 'lucide-react';
+import { Heart, AlertCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 export default function Footer() {
@@ -19,6 +19,13 @@ export default function Footer() {
           <p className="text-d-label text-ink-400">
             {t('footer.disclaimer')}
           </p>
+          <a
+            href="/crisis-resources"
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-100 text-red-700 font-medium transition-colors hover:bg-red-200 hover:underline"
+          >
+            <AlertCircle className="h-4 w-4" />
+            {t('footer.needHelp') || 'Need help now?'}
+          </a>
         </div>
       </div>
     </footer>

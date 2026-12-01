@@ -7,6 +7,7 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   onCancel: () => void;
   danger?: boolean;
+  customContent?: React.ReactNode;
 }
 
 export default function ConfirmDialog({
@@ -18,6 +19,7 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
   danger = false,
+  customContent,
 }: ConfirmDialogProps) {
   if (!open) return null;
 
@@ -27,6 +29,7 @@ export default function ConfirmDialog({
       <div className="relative w-full max-w-sm rounded-2xl border border-parchment-200 bg-parchment-50 p-6 shadow-2xl">
         <h3 className="font-display text-d-title font-semibold text-ink-800">{title}</h3>
         <p className="mt-2 text-d-body text-ink-600">{message}</p>
+        {customContent && <div className="mt-4">{customContent}</div>}
         <div className="mt-6 flex gap-2">
           <button onClick={onCancel} className="btn-ghost flex-1 py-2 text-d-label">
             {cancelLabel}

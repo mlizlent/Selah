@@ -14,7 +14,8 @@
     "go": "Nenda",
     "clear": "Futa",
     "saved": "Zilizohifadhiwa",
-    "chapters": "Sura"
+    "chapters": "Sura",
+    "delete": "Futa"
   },
   "language": {
     "label": "Lugha",
@@ -41,7 +42,8 @@
   },
   "footer": {
     "tagline": "Pumziko la roho. Selah ni mahali pa kusikilizwa, kuombewa, na kuelekezwa kwa upole kwenye jambo thabiti.",
-    "disclaimer": "Selah si mbadala wa ushauri wa kitaalamu, matibabu, au huduma za dharura. Ukiwa katika hatari, tafadhali wasiliana na huduma za dharura au mstari wa msaada karibu nawe."
+    "disclaimer": "Selah si mbadala wa ushauri wa kitaalamu, matibabu, au huduma za dharura. Ukiwa katika hatari, tafadhali wasiliana na huduma za dharura au mstari wa msaada karibu nawe.",
+    "needHelp": "Unahitaji msaada sasa?"
   },
   "app": {
     "errorTitle": "Kuna hitilafu imetokea",
@@ -175,5 +177,66 @@
     "unableToLoad": "Imeshindikana kupakia kifungu",
     "tryAgain": "Jaribu Tena",
     "offlineHint": "Vifungu vilivyopakiwa awali vinaweza kusomwa bila mtandao."
+  },
+  "testimonies": {
+    "badge": "Hadithi za tumaini",
+    "title": "Ushuhuda",
+    "subtitle": "Kilichowatokea baada ya maombi kujibiwa. Soma nilivyowashirikiana wengine na wakati muafaka, shiriki hadithi yako.",
+    "cta": "Shiriki ushuhuda wako",
+    "emptyTitle": "Hakuna ushuhuda bado",
+    "emptyBody": "Kuwa mwanza kushiriki kilichowafanya Mungu. Hadithi yako inaweza kuwa ile wengine wanayohitaji kusoma.",
+    "formTitle": "Shiriki ushuhuda wako",
+    "thankYou": "Asante kwa kushiriki",
+    "received": "Ushuhuda wako umepokelewa. Kiongozi wa kiroho atakagua kabla haijapatikana kwa umma, kuweka mahali hii salama kwa wote.",
+    "reviewNote": "Ushuhuda hukaguliwa kabla ya kuonekana kwa umma.",
+    "anonymous": "Binafsi",
+    "withName": "Kwa jina langu",
+    "namePlaceholder": "Jina lako",
+    "titlePlaceholder": "Kichwa kifupi — nini kilitokea?",
+    "bodyPlaceholder": "Shiriki nini Mungu alifanya, jinsi maombi yalivyojibiwa, nini kilibadilika...",
+    "reportTitle": "Ripoti ushuhuda",
+    "reportReason": "Sababu ya kuripoti",
+    "reportReasonSelfHarm": "Wasiwasi wa uharibifu binafsi / kujiua",
+    "reportReasonInappropriate": "Maudhui yasiyostahili",
+    "reportReasonSpam": "Spam au uongo",
+    "reportReasonHarassment": "Unyongezi au unyanyasaji",
+    "reportReasonOther": "Nyingine",
+    "reportNote": "Kumbusho ziada (hiari)",
+    "reportNotePlaceholder": "Maelezo yoyote ya ziada...",
+    "reportSubmit": "Wasilisha Ripoti"
+  },
+  "myRequests": {
+    "badge": "Safari yako",
+    "title": "Maombi Yangu",
+    "subtitle": "Fuatilia maombi yako ya sala, miadi, na ushuhuda.",
+    "signInRequired": "Inahitajika kuingia",
+    "signInDesc": "Tafadhali ingia ili kuona maombi yako.",
+    "testimonies": "Ushuhuda",
+    "noTestimonies": "Hakuna ushuhuda bado.",
+    "prayerRequests": "Maombi ya Maombi",
+    "noPrayers": "Hakuna maombi ya maombi bado.",
+    "appointments": "Miadi",
+    "noAppointments": "Hakuna miadi bado.",
+    "noteForYou": "Kumbusho kwako",
+    "deletePrayer": "Futa ombi la maombi",
+    "deleteTestimony": "Futa ushuhuda",
+    "confirmDeletePrayer": "Futa ombi la maombi?",
+    "deletePrayerMsg": "Hii futa kabisa ombi lako la maombi. Hatua hii hawezi kurejeshwa.",
+    "confirmDeleteTestimony": "Futa ushuhuda?",
+    "deleteTestimonyMsg": "Hii futa kabisa ushuhuda wako. Hatua hii hawezi kurejeshwa."
+  },
+  "crisis": {
+    "title": "Msaada wa Papo Hapo Upapatikanao",
+    "subtitle": "Hauko pekee. Msaado unapatikana 24/7. Ukiwa hatari ya papo hapo, tafadhali piga simu huduma za dharura.",
+    "region": "Eneo",
+    "regionKE": "Kenya (KE)",
+    "regionGlobal": "Kimataifa / Nyingine",
+    "disclaimerTitle": "Muhimu",
+    "disclaimerBody": "Taarifa hii ni kwa rejarefu tu. Hatutoweza kuhakikisha upatikanaji au usahihi wa rasilimali hizi. Ukiwa hatari ya papo hapo, tafadhali wasiliana moja kwa moja na huduma za dharura (999/112 Kenya).",
+    "verified": "Imethibitishwa",
+    "pendingVerification": "Inasubiri Uthibitishwaji",
+    "languages": "Lugha",
+    "footerMessage": "Wewe unastahili. Maisha yako yanastahili. Kuna watu wanaotaka kusikiliza na kukusaidia.",
+    "footerSubtitle": "Tafadhali wasiliana na moja ya rasilimali hapo juu, au zungumza na mtu unayemtumaini."
   }
 }

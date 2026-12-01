@@ -14,7 +14,8 @@
     "go": "Go",
     "clear": "Clear",
     "saved": "Saved",
-    "chapters": "Chapters"
+    "chapters": "Chapters",
+    "delete": "Delete"
   },
   "language": {
     "label": "Language",
@@ -41,7 +42,8 @@
   },
   "footer": {
     "tagline": "A pause for the soul. Selah is a place to be heard, prayed for, and gently pointed toward something steadying.",
-    "disclaimer": "Selah is not a substitute for professional counseling, medical care, or emergency services. If you are in crisis, please reach out to a crisis line or emergency services near you."
+    "disclaimer": "Selah is not a substitute for professional counseling, medical care, or emergency services. If you are in crisis, please reach out to a crisis line or emergency services near you.",
+    "needHelp": "Need help now?"
   },
   "app": {
     "errorTitle": "Something went wrong",
@@ -175,5 +177,66 @@
     "unableToLoad": "Unable to load passage",
     "tryAgain": "Try Again",
     "offlineHint": "Previously loaded chapters are still available offline."
+  },
+  "testimonies": {
+    "badge": "Stories of hope",
+    "title": "Testimonies",
+    "subtitle": "What happened after a prayer was answered. Read what others have shared and when the time is right, share your own.",
+    "cta": "Share your testimony",
+    "emptyTitle": "No testimonies yet",
+    "emptyBody": "Be the first to share what God has done. Your story could be exactly what someone else needs to read.",
+    "formTitle": "Share your testimony",
+    "thankYou": "Thank you for sharing",
+    "received": "Your testimony has been received. A spiritual leader will review it before it appears publicly, to keep this space safe for everyone.",
+    "reviewNote": "Testimonies are reviewed before they appear publicly.",
+    "anonymous": "Anonymous",
+    "withName": "With my name",
+    "namePlaceholder": "Your name",
+    "titlePlaceholder": "A short title — what happened?",
+    "bodyPlaceholder": "Share what God did, how the prayer was answered, what changed...",
+    "reportTitle": "Report testimony",
+    "reportReason": "Reason for reporting",
+    "reportReasonSelfHarm": "Self-harm / Suicide concern",
+    "reportReasonInappropriate": "Inappropriate content",
+    "reportReasonSpam": "Spam or misleading",
+    "reportReasonHarassment": "Harassment or abuse",
+    "reportReasonOther": "Other",
+    "reportNote": "Additional note (optional)",
+    "reportNotePlaceholder": "Any additional context...",
+    "reportSubmit": "Submit Report"
+  },
+  "myRequests": {
+    "badge": "Your journey",
+    "title": "My Requests",
+    "subtitle": "Track your prayer requests, appointments, and testimonies.",
+    "signInRequired": "Sign in required",
+    "signInDesc": "Please sign in to view your requests.",
+    "testimonies": "Testimonies",
+    "noTestimonies": "No testimonies yet.",
+    "prayerRequests": "Prayer Requests",
+    "noPrayers": "No prayer requests yet.",
+    "appointments": "Appointments",
+    "noAppointments": "No appointments yet.",
+    "noteForYou": "A note for you",
+    "deletePrayer": "Delete prayer request",
+    "deleteTestimony": "Delete testimony",
+    "confirmDeletePrayer": "Delete prayer request?",
+    "deletePrayerMsg": "This will permanently delete your prayer request. This action cannot be undone.",
+    "confirmDeleteTestimony": "Delete testimony?",
+    "deleteTestimonyMsg": "This will permanently delete your testimony. This action cannot be undone."
+  },
+  "crisis": {
+    "title": "Immediate Help Available",
+    "subtitle": "You are not alone. Help is available 24/7. If you are in immediate danger, please call emergency services.",
+    "region": "Region",
+    "regionKE": "Kenya (KE)",
+    "regionGlobal": "International / Other",
+    "disclaimerTitle": "Important",
+    "disclaimerBody": "This information is for reference only. We cannot guarantee the availability or accuracy of these resources. If you are in immediate danger, please contact emergency services directly (999/112 in Kenya).",
+    "verified": "Verified",
+    "pendingVerification": "Pending Verification",
+    "languages": "Languages",
+    "footerMessage": "You matter. Your life matters. There are people who want to listen and help.",
+    "footerSubtitle": "Please reach out to one of the resources above, or talk to someone you trust."
   }
 }

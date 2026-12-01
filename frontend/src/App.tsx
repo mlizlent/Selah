@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import type { Page } from '@/components/Nav';
 import Home from '@/pages/Home';
 import Login from '@/pages/Login';
+import CrisisResources from '@/pages/CrisisResources';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { CardSkeleton } from '@/components/Skeletons';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
@@ -39,9 +40,9 @@ const PageErrorFallback = ({ page }: { page: string }) => {
   );
 };
 
-type ExtendedPage = Page | 'login' | 'admin dashboard';
+type ExtendedPage = Page | 'login' | 'admin dashboard' | 'crisis resources';
 
-const ALL_PAGES: ExtendedPage[] = ['home', 'request', 'companion', 'testimonies', 'whats popping', 'priestess', 'bible', 'login', 'admin dashboard'];
+const ALL_PAGES: ExtendedPage[] = ['home', 'request', 'companion', 'testimonies', 'whats popping', 'priestess', 'bible', 'login', 'admin dashboard', 'crisis resources'];
 
 function getInitialPage(): ExtendedPage {
   try {
@@ -72,7 +73,7 @@ function AppContent() {
   }, [page]);
 
   useEffect(() => {
-    const publicPages: ExtendedPage[] = ['home', 'companion', 'whats popping', 'bible', 'login'];
+    const publicPages: ExtendedPage[] = ['home', 'companion', 'whats popping', 'bible', 'login', 'crisis resources'];
     const requiresAuth = !publicPages.includes(page);
     if (!loading && requiresAuth && page !== 'login' && !user) {
       setShowAccount(true);
@@ -99,7 +100,7 @@ function AppContent() {
       return;
     }
     if (loading) return;
-    const publicPages: ExtendedPage[] = ['home', 'companion', 'whats popping', 'bible', 'login'];
+    const publicPages: ExtendedPage[] = ['home', 'companion', 'whats popping', 'bible', 'login', 'crisis resources'];
     const requiresAuth = !publicPages.includes(p);
     if (user || !requiresAuth) {
       if (p === 'priestess' && !isAdmin && checkedAdmin) {
@@ -165,6 +166,8 @@ function AppContent() {
         );
       case 'login':
         return <Login onDone={() => setPage(isAdmin ? 'priestess' : 'home')} />;
+      case 'crisis resources':
+        return <CrisisResources />;
       default:
         return <Home onNavigate={navigateTo} />;
     }

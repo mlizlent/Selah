@@ -20,7 +20,12 @@ export interface PrayerRequest {
   created_at: string;
   prayed_at: string | null;
   user_id?: string | null;
+  crisisFlagged?: boolean;
+  crisisMessage?: string;
+  crisisResources?: CrisisResource[];
 }
+
+export type TestimonyStatus = 'pending' | 'approved' | 'rejected' | 'removed';
 
 export interface Testimony {
   id: string;
@@ -28,7 +33,34 @@ export interface Testimony {
   title: string;
   body: string;
   approved: boolean;
+  status: TestimonyStatus;
+  crisis_flagged: boolean;
+  user_id: string | null;
+  reports_count: number;
   created_at: string;
+  crisisFlagged?: boolean;
+  crisisMessage?: string;
+  crisisResources?: CrisisResource[];
+}
+
+export interface TestimonyReport {
+  id: string;
+  testimony_id: string;
+  reporter_id: string;
+  reason: 'self_harm_concern' | 'inappropriate' | 'spam' | 'harassment' | 'other';
+  note: string | null;
+  created_at: string;
+}
+
+export interface CrisisResource {
+  name: string;
+  type: 'hotline' | 'text' | 'service' | 'emergency';
+  contact: string;
+  hours: string | null;
+  languages: string[];
+  description: string;
+  description_sw: string | null;
+  verified: boolean;
 }
 
 export type AppointmentStatus = 'pending' | 'scheduled' | 'completed';
@@ -61,3 +93,18 @@ export const PRAYER_CATEGORIES: { value: PrayerCategory; label: string; blurb: s
   { value: 'gratitude', label: 'Gratitude', blurb: 'Thanksgiving and joy' },
   { value: 'other', label: 'Something Else', blurb: 'Whatever is on your heart' },
 ];
+
+export const TESTIMONY_STATUS_LABELS: Record<TestimonyStatus, string> = {
+  pending: 'Pending Review',
+  approved: 'Published',
+  rejected: 'Rejected',
+  removed: 'Removed',
+};
+
+export const REPORT_REASONS = [
+  { value: 'self_harm_concern', label: 'Self-harm / Suicide concern' },
+  { value: 'inappropriate', label: 'Inappropriate content' },
+  { value: 'spam', label: 'Spam or misleading' },
+  { value: 'harassment', label: 'Harassment or abuse' },
+  { value: 'other', label: 'Other' },
+] as const;

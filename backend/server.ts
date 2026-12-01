@@ -10,6 +10,7 @@ import { readFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
 import { isAdmin } from './src/middleware/isAdmin';
 import { query } from './src/server/db';
+import { detectCrisis } from './src/server/crisis';
 import {
   createSessionToken,
   getUserById,
@@ -265,6 +266,34 @@ app.post('/api/auth/forgot-password', async (_req, res) => {
   return sendJson(res, 200, { ok: true, message: 'If an account exists for that email, a reset link will be sent.' });
 });
 
+// User: delete own account and all data
+app.delete('/api/auth/account', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+
+    const userId = user.id;
+
+    // Delete user's data (cascade will handle related records due to ON DELETE SET NULL/CASCADE)
+    // But we explicitly delete for clarity and to ensure cleanup
+    await query(`DELETE FROM prayer_requests WHERE user_id = $1`, [userId]);
+    await query(`DELETE FROM appointments WHERE user_id = $1`, [userId]);
+    await query(`DELETE FROM testimonies WHERE user_id = $1`, [userId]);
+    await query(`DELETE FROM testimony_reports WHERE reporter_id = $1`, [userId]);
+    await query(`DELETE FROM profiles WHERE id = $1`, [userId]);
+    await query(`DELETE FROM users WHERE id = $1`, [userId]);
+
+    // Clear session cookie
+    const { setSessionCookie } = await import('./src/server/auth');
+    setSessionCookie(res, null);
+
+    return sendJson(res, 200, { success: true, message: 'Account and all associated data deleted.' });
+  } catch (err) {
+    console.error('[auth:delete-account]', err);
+    return sendJson(res, 500, { error: 'Failed to delete account.' });
+  }
+});
+
 // ---- Prayer requests ----
 
 app.post('/api/prayer-requests', async (req, res) => {
@@ -274,13 +303,38 @@ app.post('/api/prayer-requests', async (req, res) => {
     const category = typeof req.body.category === 'string' ? req.body.category : 'other';
     const body = typeof req.body.body === 'string' ? req.body.body.trim() : '';
     if (!body) return sendJson(res, 400, { error: 'Request body is required.' });
+    if (body.length > 10000) return sendJson(res, 400, { error: 'Request too long (max 10000 chars).' });
     const userId = user?.id || null;
+
+    // Run crisis detection
+    const crisis = detectCrisis(body);
+    const crisisFlagged = crisis.isCrisis;
+
     const { rows } = await query(
       `INSERT INTO prayer_requests (name, category, body, user_id)
        VALUES ($1, $2, $3, $4) RETURNING *`,
       [name, category, body, userId]
     );
-    return sendJson(res, 201, { request: rows[0] });
+
+    const request = rows[0];
+
+    // If crisis flagged, return crisis resources
+    if (crisisFlagged) {
+      const { rows: resources } = await query(
+        `SELECT name, type, contact, hours, languages, description, description_sw
+         FROM crisis_resources
+         WHERE region = 'KE' OR region = 'XX'
+         ORDER BY region DESC, sort_order, name`
+      );
+      return sendJson(res, 201, {
+        request,
+        crisisFlagged: true,
+        crisisMessage: 'Your prayer request has been received. Because you mentioned thoughts of self-harm or suicide, we want you to know: you matter, and help is available right now.',
+        crisisResources: resources,
+      });
+    }
+
+    return sendJson(res, 201, { request });
   } catch (err) {
     console.error('[prayer-requests:create]', err);
     return sendJson(res, 500, { error: 'Failed to submit prayer request.' });
@@ -310,6 +364,23 @@ app.get('/api/prayer-requests/:id', async (req, res) => {
   } catch (err) {
     console.error('[prayer-requests:get]', err);
     return sendJson(res, 500, { error: 'Failed to load prayer request.' });
+  }
+});
+
+// User: delete own prayer request
+app.delete('/api/prayer-requests/:id', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+    const { rowCount } = await query(
+      `DELETE FROM prayer_requests WHERE id = $1 AND user_id = $2`,
+      [req.params.id, user.id]
+    );
+    if (!rowCount) return sendJson(res, 404, { error: 'Not found or not authorized.' });
+    return res.sendStatus(204);
+  } catch (err) {
+    console.error('[prayer-requests:delete]', err);
+    return sendJson(res, 500, { error: 'Failed to delete prayer request.' });
   }
 });
 
@@ -355,7 +426,7 @@ app.get('/api/appointments/mine', async (req, res) => {
 app.get('/api/testimonies', async (_req, res) => {
   try {
     const { rows } = await query(
-      `SELECT * FROM testimonies WHERE approved = true ORDER BY created_at DESC`
+      `SELECT * FROM testimonies WHERE status = 'approved' ORDER BY created_at DESC`
     );
     return sendJson(res, 200, { testimonies: rows });
   } catch (err) {
@@ -366,19 +437,173 @@ app.get('/api/testimonies', async (_req, res) => {
 
 app.post('/api/testimonies', async (req, res) => {
   try {
+    const user = await getUserFromRequest(req);
     const author_name = typeof req.body.author_name === 'string' && req.body.author_name.trim() ? req.body.author_name.trim() : null;
     const title = typeof req.body.title === 'string' ? req.body.title.trim() : '';
     const body = typeof req.body.body === 'string' ? req.body.body.trim() : '';
+    const anonymous = req.body.anonymous !== false; // default true
     if (!title || !body) return sendJson(res, 400, { error: 'Title and body are required.' });
+    if (title.length > 200) return sendJson(res, 400, { error: 'Title too long (max 200 chars).' });
+    if (body.length > 10000) return sendJson(res, 400, { error: 'Body too long (max 10000 chars).' });
+
+    // Run crisis detection on the combined text
+    const crisis = detectCrisis(`${title} ${body}`);
+    const crisisFlagged = crisis.isCrisis;
+    const status = crisisFlagged ? 'pending' : 'pending'; // all new testimonies start as pending
+    const displayName = anonymous ? null : author_name;
+
     const { rows } = await query(
-      `INSERT INTO testimonies (author_name, title, body, approved)
-       VALUES ($1, $2, $3, false) RETURNING *`,
-      [author_name, title, body]
+      `INSERT INTO testimonies (author_name, title, body, status, crisis_flagged, user_id)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+      [displayName, title, body, status, crisisFlagged, user?.id || null]
     );
-    return sendJson(res, 201, { testimony: rows[0] });
+
+    const testimony = rows[0];
+
+    // If crisis flagged, return crisis resources along with the testimony
+    if (crisisFlagged) {
+      const { rows: resources } = await query(
+        `SELECT name, type, contact, hours, languages, description, description_sw
+         FROM crisis_resources
+         WHERE region = 'KE' OR region = 'XX'
+         ORDER BY region DESC, sort_order, name`
+      );
+      return sendJson(res, 201, {
+        testimony,
+        crisisFlagged: true,
+        crisisMessage: 'Your testimony has been received. Because you mentioned thoughts of self-harm or suicide, we want you to know: you matter, and help is available right now.',
+        crisisResources: resources,
+      });
+    }
+
+    return sendJson(res, 201, { testimony });
   } catch (err) {
     console.error('[testimonies:create]', err);
     return sendJson(res, 500, { error: 'Failed to submit testimony.' });
+  }
+});
+
+// Get user's own testimonies (including pending/rejected)
+app.get('/api/testimonies/mine', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+    const { rows } = await query(
+      `SELECT * FROM testimonies WHERE user_id = $1 ORDER BY created_at DESC`,
+      [user.id]
+    );
+    return sendJson(res, 200, { testimonies: rows });
+  } catch (err) {
+    console.error('[testimonies:mine]', err);
+    return sendJson(res, 500, { error: 'Failed to load testimonies.' });
+  }
+});
+
+// User: delete own testimony
+app.delete('/api/testimonies/:id', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+    const { rowCount } = await query(
+      `DELETE FROM testimonies WHERE id = $1 AND user_id = $2`,
+      [req.params.id, user.id]
+    );
+    if (!rowCount) return sendJson(res, 404, { error: 'Not found or not authorized.' });
+    return res.sendStatus(204);
+  } catch (err) {
+    console.error('[testimonies:delete]', err);
+    return sendJson(res, 500, { error: 'Failed to delete testimony.' });
+  }
+});
+
+// Report a testimony
+app.post('/api/testimonies/:id/report', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+
+    const testimonyId = req.params.id;
+    const reason = typeof req.body.reason === 'string' ? req.body.reason : null;
+    const note = typeof req.body.note === 'string' ? req.body.note.trim() : null;
+
+    const validReasons = ['self_harm_concern', 'inappropriate', 'spam', 'harassment', 'other'];
+    if (!reason || !validReasons.includes(reason)) {
+      return sendJson(res, 400, { error: 'Valid reason required.' });
+    }
+    if (note && note.length > 1000) {
+      return sendJson(res, 400, { error: 'Note too long (max 1000 chars).' });
+    }
+
+    // Check if testimony exists
+    const { rows: testimonyRows } = await query(
+      `SELECT id, status, crisis_flagged FROM testimonies WHERE id = $1`,
+      [testimonyId]
+    );
+    if (!testimonyRows[0]) return sendJson(res, 404, { error: 'Testimony not found.' });
+
+    const testimony = testimonyRows[0];
+
+    // Check if user already reported this testimony
+    const { rows: existingReport } = await query(
+      `SELECT id FROM testimony_reports WHERE testimony_id = $1 AND reporter_id = $2`,
+      [testimonyId, user.id]
+    );
+    if (existingReport[0]) {
+      return sendJson(res, 409, { error: 'You have already reported this testimony.' });
+    }
+
+    // Insert report
+    await query(
+      `INSERT INTO testimony_reports (testimony_id, reporter_id, reason, note)
+       VALUES ($1, $2, $3, $4)`,
+      [testimonyId, user.id, reason, note]
+    );
+
+    // If self_harm_concern, flag as crisis
+    if (reason === 'self_harm_concern' && !testimony.crisis_flagged) {
+      await query(
+        `UPDATE testimonies SET crisis_flagged = true WHERE id = $1`,
+        [testimonyId]
+      );
+    }
+
+    // Auto-hide if report threshold reached (configurable, default 3)
+    const reportThreshold = Number(process.env.TESTIMONY_REPORT_THRESHOLD || 3);
+    const { rows: countRows } = await query(
+      `SELECT COUNT(*) as count FROM testimony_reports WHERE testimony_id = $1`,
+      [testimonyId]
+    );
+    const reportCount = Number(countRows[0]?.count || 0);
+
+    if (reportCount >= reportThreshold && testimony.status === 'approved') {
+      await query(
+        `UPDATE testimonies SET status = 'pending' WHERE id = $1`,
+        [testimonyId]
+      );
+    }
+
+    return sendJson(res, 201, { success: true, reportCount });
+  } catch (err) {
+    console.error('[testimonies:report]', err);
+    return sendJson(res, 500, { error: 'Failed to submit report.' });
+  }
+});
+
+// Crisis resources endpoint
+app.get('/api/crisis-resources', async (req, res) => {
+  try {
+    const region = typeof req.query.region === 'string' ? req.query.region.toUpperCase() : 'KE';
+    const { rows } = await query(
+      `SELECT name, type, contact, hours, languages, description, description_sw, verified
+       FROM crisis_resources
+       WHERE region = $1 OR region = 'XX'
+       ORDER BY region DESC, sort_order, name`,
+      [region]
+    );
+    return sendJson(res, 200, { resources: rows });
+  } catch (err) {
+    console.error('[crisis-resources]', err);
+    return sendJson(res, 500, { error: 'Failed to load crisis resources.' });
   }
 });
 
@@ -512,12 +737,70 @@ app.patch('/api/admin/appointments/:id', isAdmin, async (req, res) => {
 
 app.patch('/api/admin/testimonies/:id', isAdmin, async (req, res) => {
   try {
-    const approved = req.body.approved === true;
-    const { rows } = await query(
-      `UPDATE testimonies SET approved = $1 WHERE id = $2 RETURNING *`,
-      [approved, req.params.id]
+    const action = typeof req.body.action === 'string' ? req.body.action : null; // 'approve', 'reject', 'remove', 'dismiss_reports'
+    const reason = typeof req.body.reason === 'string' ? req.body.reason.trim() : null;
+    const adminId = req.user?.id;
+
+    if (!action || !['approve', 'reject', 'remove', 'dismiss_reports'].includes(action)) {
+      return sendJson(res, 400, { error: 'Valid action required: approve, reject, remove, or dismiss_reports.' });
+    }
+    if ((action === 'reject' || action === 'remove') && !reason) {
+      return sendJson(res, 400, { error: 'Reason required for reject or remove actions.' });
+    }
+    if (reason && reason.length > 1000) {
+      return sendJson(res, 400, { error: 'Reason too long (max 1000 chars).' });
+    }
+
+    const { rows: currentRows } = await query(
+      `SELECT * FROM testimonies WHERE id = $1`,
+      [req.params.id]
     );
-    if (!rows[0]) return sendJson(res, 404, { error: 'Not found.' });
+    if (!currentRows[0]) return sendJson(res, 404, { error: 'Not found.' });
+    const current = currentRows[0];
+
+    let newStatus = current.status;
+    let newCrisisFlagged = current.crisis_flagged;
+
+    switch (action) {
+      case 'approve':
+        newStatus = 'approved';
+        break;
+      case 'reject':
+        newStatus = 'rejected';
+        break;
+      case 'remove':
+        newStatus = 'removed';
+        break;
+      case 'dismiss_reports':
+        // Keep current status, just dismiss reports
+        break;
+    }
+
+    const { rows } = await query(
+      `UPDATE testimonies
+       SET status = $1, crisis_flagged = $2, reports_count = CASE WHEN $3 = 'dismiss_reports' THEN 0 ELSE reports_count END
+       WHERE id = $4 RETURNING *`,
+      [newStatus, newCrisisFlagged, action, req.params.id]
+    );
+
+    // If dismiss_reports, delete all reports for this testimony
+    if (action === 'dismiss_reports') {
+      await query(`DELETE FROM testimony_reports WHERE testimony_id = $1`, [req.params.id]);
+    }
+
+    // Log moderation action
+    await query(
+      `INSERT INTO moderation_audit (admin_id, action, target_type, target_id, reason, metadata)
+       VALUES ($1, $2, 'testimony', $3, $4, $5)`,
+      [
+        adminId,
+        `testimony_${action}`,
+        req.params.id,
+        reason,
+        JSON.stringify({ previousStatus: current.status, previousCrisisFlagged: current.crisis_flagged })
+      ]
+    );
+
     return sendJson(res, 200, { testimony: rows[0] });
   } catch (err) {
     console.error('[admin:testimony-update]', err);
@@ -527,12 +810,86 @@ app.patch('/api/admin/testimonies/:id', isAdmin, async (req, res) => {
 
 app.delete('/api/admin/testimonies/:id', isAdmin, async (req, res) => {
   try {
+    const adminId = req.user?.id;
+    const reason = typeof req.body.reason === 'string' ? req.body.reason.trim() : null;
+
+    const { rows: currentRows } = await query(
+      `SELECT * FROM testimonies WHERE id = $1`,
+      [req.params.id]
+    );
+    if (!currentRows[0]) return sendJson(res, 404, { error: 'Not found.' });
+
     const { rowCount } = await query(`DELETE FROM testimonies WHERE id = $1`, [req.params.id]);
     if (!rowCount) return sendJson(res, 404, { error: 'Not found.' });
+
+    // Log moderation action
+    await query(
+      `INSERT INTO moderation_audit (admin_id, action, target_type, target_id, reason, metadata)
+       VALUES ($1, 'testimony_remove', 'testimony', $2, $3, $4)`,
+      [adminId, req.params.id, reason, JSON.stringify({})]
+    );
+
     return res.sendStatus(204);
   } catch (err) {
     console.error('[admin:testimony-delete]', err);
     return sendJson(res, 500, { error: 'Failed to delete testimony.' });
+  }
+});
+
+// Admin: get moderation queue (pending, reported, crisis-flagged testimonies)
+app.get('/api/admin/testimonies/queue', isAdmin, async (req, res) => {
+  try {
+    const { rows } = await query(
+      `SELECT t.*, 
+         (SELECT COUNT(*) FROM testimony_reports WHERE testimony_id = t.id) as report_count,
+         (SELECT json_agg(json_build_object('reason', reason, 'note', note, 'created_at', created_at))
+          FROM testimony_reports WHERE testimony_id = t.id) as reports
+       FROM testimonies t
+       WHERE t.status IN ('pending', 'reported') OR t.crisis_flagged = true
+       ORDER BY t.crisis_flagged DESC, t.reports_count DESC, t.created_at ASC`
+    );
+    return sendJson(res, 200, { queue: rows });
+  } catch (err) {
+    console.error('[admin:testimony-queue]', err);
+    return sendJson(res, 500, { error: 'Failed to load moderation queue.' });
+  }
+});
+
+// Admin: view testimony author (for crisis follow-up) - logs access
+app.get('/api/admin/testimonies/:id/author', isAdmin, async (req, res) => {
+  try {
+    const adminId = req.user?.id;
+    const { rows } = await query(
+      `SELECT id, user_id, author_name FROM testimonies WHERE id = $1`,
+      [req.params.id]
+    );
+    if (!rows[0]) return sendJson(res, 404, { error: 'Not found.' });
+
+    const testimony = rows[0];
+    let authorInfo = { author_name: testimony.author_name, user_id: testimony.user_id };
+
+    // If user_id exists, get user details
+    if (testimony.user_id) {
+      const { rows: userRows } = await query(
+        `SELECT id, email, username FROM users WHERE id = $1`,
+        [testimony.user_id]
+      );
+      if (userRows[0]) {
+        authorInfo = { ...authorInfo, email: userRows[0].email, username: userRows[0].username };
+      }
+    }
+
+    // Log admin access to author info (for audit)
+    await query(
+      `INSERT INTO moderation_audit (admin_id, action, target_type, target_id, reason, metadata)
+       VALUES ($1, 'testimony_view_author', 'testimony', $2, $3, $4)`,
+      [adminId, req.params.id, 'Crisis follow-up', JSON.stringify({ authorId: testimony.user_id })]
+    );
+
+    return sendJson(res, 200, { author: authorInfo });
+  } catch (err) {
+    console.error('[admin:testimony-author]', err);
+    return sendJson(res, 500, { error: 'Failed to load author info.' });
   }
 });
 
@@ -656,6 +1013,23 @@ app.post('/api/companion', async (req, res) => {
     return sendJson(res, 502, {
       error: 'Unable to parse Groq response as JSON.',
       raw: messageText,
+    });
+  }
+
+  // Run crisis detection on user input
+  const crisis = detectCrisis(text);
+  if (crisis.isCrisis) {
+    const { rows: resources } = await query(
+      `SELECT name, type, contact, hours, languages, description, description_sw
+       FROM crisis_resources
+       WHERE region = 'KE' OR region = 'XX'
+       ORDER BY region DESC, sort_order, name`
+    );
+    return sendJson(res, 200, {
+      ...parsed,
+      isCrisis: true,
+      crisisMessage: 'I hear how much pain you\'re in, and I want to pause everything else to say: you matter, and you deserve real, immediate support from a person — more than I can give you here. Please reach out right now to a crisis line. They are free, confidential, and there for exactly this moment. You don\'t have to be alone in this.',
+      crisisResources: resources,
     });
   }
 
