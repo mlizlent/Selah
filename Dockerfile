@@ -8,6 +8,8 @@ RUN npm ci
 
 COPY frontend ./frontend
 COPY backend ./backend
+COPY scripts ./scripts
+COPY kjv.json ./kjv.json
 
 ENV VITE_COMPANION_API_URL=${VITE_COMPANION_API_URL}
 
