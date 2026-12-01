@@ -624,7 +624,6 @@ app.post('/api/companion', async (req, res) => {
         ],
         temperature: 0.3,
         max_tokens: 2000,
-        response_format: { type: 'json_object' },
       }),
       signal: AbortSignal.timeout(30000),
     });

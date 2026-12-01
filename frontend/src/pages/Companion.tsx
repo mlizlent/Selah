@@ -11,12 +11,12 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { fetchCompanionReply } from '@/lib/ai';
-import { generateReply, GREETING } from '@/lib/companion';
 import type { CompanionReply } from '@/lib/companion';
 import { CRISIS_RESOURCES } from '@/lib/crisis';
 import type { PrayerCategory } from '@/lib/supabase';
 import { api } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
+import { createId } from '@/lib/id';
 
 interface Message {
   id: string;
@@ -37,6 +37,9 @@ const SUGGESTIONS = [
   "I'm in a conflict with my family and don't know what to do",
 ];
 
+const GREETING =
+  "I'm here. This is a quiet space — share a struggle, ask a Bible question, or talk about a hard season in life. I'll listen, offer comfort, and point you to Scripture that speaks to your situation.";
+
 export default function Companion() {
   const [messages, setMessages] = useState<Message[]>([
     { id: 'greet', role: 'companion', text: GREETING },
@@ -55,7 +58,7 @@ export default function Companion() {
     const trimmed = text.trim();
     if (!trimmed || thinking) return;
 
-    const userMsg: Message = { id: crypto.randomUUID(), role: 'user', text: trimmed };
+    const userMsg: Message = { id: createId(), role: 'user', text: trimmed };
     setMessages((m) => [...m, userMsg]);
     setInput('');
     setThinking(true);
@@ -65,15 +68,16 @@ export default function Companion() {
       reply = await fetchCompanionReply(trimmed);
       setApiNotice(null);
     } catch (error) {
-      console.warn('LLM companion failed, using fallback:', error);
-      setApiNotice('Nia is temporarily unavailable right now, so a fallback response is being used.');
-      reply = generateReply(trimmed);
+      console.error('LLM companion failed:', error);
+      setApiNotice('Unable to reach Nia. Please try again in a moment.');
+      setThinking(false);
+      return;
     }
 
     setMessages((m) => [
       ...m,
       {
-        id: crypto.randomUUID(),
+        id: createId(),
         role: 'companion',
         text: reply.text,
         verses: reply.verses,
