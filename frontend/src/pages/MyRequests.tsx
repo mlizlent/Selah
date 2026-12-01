@@ -20,7 +20,6 @@ export default function MyRequests() {
 
   const load = useCallback(async () => {
     if (!user) return;
-    setLoading(true);
     try {
       const [reqRes, apptRes] = await Promise.all([
         api.get<{ requests: PrayerRequest[] }>('/api/prayer-requests/mine'),
@@ -38,6 +37,8 @@ export default function MyRequests() {
   useEffect(() => {
     if (!user) return;
     void load();
+    const interval = setInterval(load, 15000);
+    return () => clearInterval(interval);
   }, [user, load]);
 
   if (!user) {
