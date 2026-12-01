@@ -171,6 +171,9 @@
     "closeTableOfContents": "Close table of contents",
     "chapters": "chapters",
     "totalBooks": "Total books:",
-    "totalChapters": "Total chapters:"
+    "totalChapters": "Total chapters:",
+    "unableToLoad": "Unable to load passage",
+    "tryAgain": "Try Again",
+    "offlineHint": "Previously loaded chapters are still available offline."
   }
 }

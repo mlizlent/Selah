@@ -705,9 +705,16 @@ async function bootstrap() {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       }
     }));
+    // Return 404 for /bible/* paths that don't match static files (not SPA fallback)
+    app.use('/bible', (_req, res) => {
+      res.status(404).json({ error: 'Scripture passage not found' });
+    });
     console.log('[server] Bible static files served from:', BIBLE_DIR);
   } else {
-    console.warn('[server] Bible directory not found:', BIBLE_DIR, '- /bible/* requests will fallback to SPA');
+    console.warn('[server] Bible directory not found:', BIBLE_DIR, '- /bible/* requests will return 404');
+    app.use('/bible', (_req, res) => {
+      res.status(404).json({ error: 'Scripture passage not found' });
+    });
   }
 
   app.use(express.static(DIST_DIR, {

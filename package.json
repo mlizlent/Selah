@@ -7,7 +7,7 @@
     "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:api\"",
     "dev:api": "tsx backend/server.ts",
     "start": "tsx backend/server.ts",
-    "build": "vite build --config frontend/vite.config.ts",
+    "build": "node scripts/build-bible.mjs && vite build --config frontend/vite.config.ts",
     "lint": "cd frontend && eslint .",
     "preview": "vite preview --config frontend/vite.config.ts",
     "test": "node --import tsx --test backend/server.test.js backend/auth.test.js frontend/src/lib/bible.test.ts frontend/src/lib/verses.test.ts",

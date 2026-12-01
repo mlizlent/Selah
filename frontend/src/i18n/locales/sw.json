@@ -171,6 +171,9 @@
     "closeTableOfContents": "Funga orodha ya vifungu",
     "chapters": "sura",
     "totalBooks": "Jumla ya vitabu:",
-    "totalChapters": "Jumla ya sura:"
+    "totalChapters": "Jumla ya sura:",
+    "unableToLoad": "Imeshindikana kupakia kifungu",
+    "tryAgain": "Jaribu Tena",
+    "offlineHint": "Vifungu vilivyopakiwa awali vinaweza kusomwa bila mtandao."
   }
 }

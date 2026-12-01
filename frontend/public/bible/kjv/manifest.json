@@ -2,7 +2,7 @@
   "version": "kjv",
   "name": "King James Version",
   "language": "en",
-  "license": "Public Domain",
+  "license": "public-domain",
   "books": [
     {
       "book": "Genesis",

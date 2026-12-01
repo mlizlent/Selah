@@ -23,6 +23,7 @@ import {
   getTranslation,
   parseReference,
   getManifest,
+  BibleError,
   type BibleBook,
   type BibleVerse,
   type BibleManifest,
@@ -47,7 +48,7 @@ export default function Bible() {
   const [chapter, setChapter] = useState(1);
   const [verses, setVerses] = useState<BibleVerse[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<BibleError | null>(null);
   const [showBookPicker, setShowBookPicker] = useState(false);
   const [showChapterPicker, setShowChapterPicker] = useState(false);
   const [showTableOfContents, setShowTableOfContents] = useState(false);
@@ -79,12 +80,20 @@ export default function Bible() {
       const data = await fetchChapter(book.name, ch, tr);
       setVerses(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load this chapter.');
+      if (err instanceof BibleError) {
+        setError(err);
+      } else {
+        setError(new BibleError('NETWORK_ERROR', 'We couldn\'t load this Scripture passage right now. Please try again in a moment.', err instanceof Error ? err : new Error(String(err))));
+      }
       setVerses([]);
     } finally {
       setLoading(false);
     }
   }, []);
+
+  const retryLoadChapter = useCallback(() => {
+    loadChapter(selectedBook, chapter, translationId);
+  }, [selectedBook, chapter, translationId, loadChapter]);
 
   useEffect(() => {
     loadChapter(selectedBook, chapter, translationId);
@@ -630,8 +639,24 @@ export default function Bible() {
                 <VerseSkeleton />
               </div>
             ) : error ? (
-              <div className="card border-red-200/60 bg-red-50/40 px-6 py-10 text-center">
-                <p className="text-d-body text-red-700">{error}</p>
+              <div className="card border-lavender-200/60 bg-lavender-50/40 px-6 py-10 text-center">
+                <div className="mx-auto max-w-md">
+                  <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-lavender-100">
+                    <BookOpen className="h-6 w-6 text-lavender-600" />
+                  </div>
+                  <h3 className="font-display text-d-title font-semibold text-ink-800">{t('bible.unableToLoad')}</h3>
+                  <p className="mt-2 text-d-body text-ink-600">{error.message}</p>
+                  <button
+                    onClick={retryLoadChapter}
+                    className="mt-4 inline-flex items-center gap-2 rounded-full border border-lavender-300 bg-lavender-600 px-5 py-2.5 text-d-body font-medium text-parchment-50 transition-all hover:bg-lavender-700 hover:border-lavender-400"
+                  >
+                    <Loader2 className="h-4 w-4" />
+                    {t('bible.tryAgain')}
+                  </button>
+                  {error.code === 'OFFLINE' && (
+                    <p className="mt-3 text-d-label text-ink-500">{t('bible.offlineHint')}</p>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="card overflow-hidden">

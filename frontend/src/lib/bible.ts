@@ -117,6 +117,65 @@ export const BIBLE_TRANSLATIONS: BibleTranslation[] = [
   { id: 'swahili', label: 'Swahili (Biblia Takatifu)', short: 'SWA' },
 ];
 
+export type BibleErrorCode =
+  | 'OFFLINE'
+  | 'NOT_FOUND'
+  | 'INVALID_RESPONSE'
+  | 'NETWORK_ERROR'
+  | 'UNKNOWN_BOOK'
+  | 'INVALID_REFERENCE'
+  | 'TRANSLATION_UNSUPPORTED'
+  | 'NO_VERSES_FOUND';
+
+export class BibleError extends Error {
+  constructor(
+    public readonly code: BibleErrorCode,
+    message: string,
+    public readonly originalError?: Error
+  ) {
+    super(message);
+    this.name = 'BibleError';
+  }
+
+  static fromResponse(response: Response, url: string): BibleError {
+    if (response.status === 404) {
+      return new BibleError('NOT_FOUND', 'Scripture passage not found. It may not exist in this translation.', undefined);
+    }
+    if (response.status >= 500) {
+      return new BibleError('NETWORK_ERROR', 'Server error while loading Scripture. Please try again in a moment.', undefined);
+    }
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      return new BibleError('INVALID_RESPONSE', 'We couldn\'t load this Scripture passage right now. Please try again in a moment.', undefined);
+    }
+    return new BibleError('NETWORK_ERROR', `Failed to load ${url}: ${response.statusText}`, undefined);
+  }
+
+  static offline(): BibleError {
+    return new BibleError('OFFLINE', 'You appear to be offline. Connect to the internet to load this chapter, or open a previously read chapter.', undefined);
+  }
+
+  static networkError(originalError: Error): BibleError {
+    return new BibleError('NETWORK_ERROR', 'We couldn\'t load this Scripture passage right now. Please try again in a moment.', originalError);
+  }
+
+  static unknownBook(book: string): BibleError {
+    return new BibleError('UNKNOWN_BOOK', `Unknown book: ${book}`, undefined);
+  }
+
+  static invalidReference(ref: string): BibleError {
+    return new BibleError('INVALID_REFERENCE', `Could not understand reference "${ref}". Try "John 3:16" or "Psalm 23".`, undefined);
+  }
+
+  static translationUnsupported(translationId: string): BibleError {
+    return new BibleError('TRANSLATION_UNSUPPORTED', `Translation ${translationId} not available locally. Only KJV is supported.`, undefined);
+  }
+
+  static noVersesFound(ref: string): BibleError {
+    return new BibleError('NO_VERSES_FOUND', `No verses found for "${ref}"`, undefined);
+  }
+}
+
 const BIBLE_BASE_URL = '/bible';
 
 const manifestCache = new Map<string, BibleManifest>();
@@ -171,11 +230,32 @@ async function fetchWithCache<T>(url: string, cacheKey: string, memoryCache: Map
   }
 
   // Fetch from network
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Failed to load ${url}: ${response.statusText}`);
+  let response: Response;
+  try {
+    response = await fetch(url);
+  } catch (err) {
+    // Network error (offline, DNS, etc.)
+    if (!navigator.onLine) {
+      throw BibleError.offline();
+    }
+    throw BibleError.networkError(err instanceof Error ? err : new Error(String(err)));
   }
-  const data = await response.json();
+
+  if (!response.ok) {
+    throw BibleError.fromResponse(response, url);
+  }
+
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw BibleError.fromResponse(response, url);
+  }
+
+  let data: T;
+  try {
+    data = await response.json();
+  } catch (err) {
+    throw new BibleError('INVALID_RESPONSE', 'We couldn\'t load this Scripture passage right now. Please try again in a moment.', err instanceof Error ? err : new Error(String(err)));
+  }
 
   // Cache in memory and localStorage
   memoryCache.set(cacheKey, data);
@@ -220,11 +300,11 @@ export async function fetchChapter(
   translationId = 'kjv'
 ): Promise<BibleVerse[]> {
   const b = findBook(book);
-  if (!b) throw new Error(`Unknown book: ${book}`);
+  if (!b) throw BibleError.unknownBook(book);
   
   // For now, only kjv is supported locally
   if (translationId !== 'kjv') {
-    throw new Error(`Translation ${translationId} not available locally. Only KJV is supported.`);
+    throw BibleError.translationUnsupported(translationId);
   }
   
   const chapterData = await getChapter(translationId, b.slug, chapter);
@@ -236,12 +316,12 @@ export async function fetchReference(
   translationId = 'kjv'
 ): Promise<BibleVerse[]> {
   const parsed = parseReference(ref);
-  if (!parsed) throw new Error(`Could not understand reference "${ref}"`);
+  if (!parsed) throw BibleError.invalidReference(ref);
   const b = findBook(parsed.book);
-  if (!b) throw new Error(`Unknown book in reference "${ref}"`);
+  if (!b) throw BibleError.unknownBook(parsed.book);
   
   if (translationId !== 'kjv') {
-    throw new Error(`Translation ${translationId} not available locally. Only KJV is supported.`);
+    throw BibleError.translationUnsupported(translationId);
   }
   
   const chapterData = await getChapter(translationId, b.slug, parsed.chapter);
@@ -253,7 +333,7 @@ export async function fetchReference(
     verses = verses.filter((v) => v.verse >= start && v.verse <= end);
   }
   
-  if (verses.length === 0) throw new Error(`No verses found for "${ref}"`);
+  if (verses.length === 0) throw BibleError.noVersesFound(ref);
   return verses;
 }
 
