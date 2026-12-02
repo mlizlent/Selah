@@ -778,7 +778,6 @@ export default function Bible() {
                         <span className="text-ink-400">·</span>
                         <span className="text-ink-400">{manifest.language.toUpperCase()}</span>
                       </div>
-                      <span className="text-ink-400">{manifest.license}</span>
                     </div>
                   </div>
                 )}
