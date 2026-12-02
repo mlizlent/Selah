@@ -17,7 +17,6 @@ const LazyPrayerRequest = lazy(() => import('@/pages/PrayerRequest'));
 const LazyNia = lazy(() => import('@/pages/Companion'));
 const LazyTestimonies = lazy(() => import('@/pages/Testimonies'));
 const LazyWhatsPopping = lazy(() => import('@/pages/WhatsPopping'));
-const LazyPlaceholder = lazy(() => import('@/pages/Placeholder'));
 const LazyHelp = lazy(() => import('@/pages/Help'));
 const LazyMyRequests = lazy(() => import('@/pages/MyRequests'));
 const LazySettings = lazy(() => import('@/pages/Settings'));

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Plus, Play, ChevronLeft, ChevronRight, CheckCircle2, Loader2, Flame, BookOpen } from 'lucide-react';
+import { Play, ChevronLeft, ChevronRight, CheckCircle2, Loader2, Flame, BookOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { plansService, type ReadingPlan, type PlanDay } from '@/services/plans';
 

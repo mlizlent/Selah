@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, AlertTriangle, Flag, EyeOff, RefreshCw, Loader2 } from 'lucide-react';
+import { Plus, Flag, EyeOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { wallService, type WallPost } from '@/services/wall';
 import { prayerThemeLabel, PRAYER_THEMES } from '@/services/burdens';

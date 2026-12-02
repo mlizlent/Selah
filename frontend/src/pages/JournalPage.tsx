@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { Plus, Edit2, Trash2, Loader2, ChevronRight, Clock, RefreshCw } from 'lucide-react';
+import { Plus, Edit2, Trash2, Loader2, ChevronRight, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { journalService, type JournalEntry, type SaveJournalInput, loadDraft, saveDraft, clearDraft } from '@/services/journal';
 
