@@ -19,6 +19,11 @@ const LazyTestimonies = lazy(() => import('@/pages/Testimonies'));
 const LazyWhatsPopping = lazy(() => import('@/pages/WhatsPopping'));
 const LazyPlaceholder = lazy(() => import('@/pages/Placeholder'));
 const LazyHelp = lazy(() => import('@/pages/Help'));
+const LazyMyRequests = lazy(() => import('@/pages/MyRequests'));
+const LazySettings = lazy(() => import('@/pages/Settings'));
+const LazyWallPage = lazy(() => import('@/pages/WallPage'));
+const LazyJournalPage = lazy(() => import('@/pages/JournalPage'));
+const LazyPlansPage = lazy(() => import('@/pages/PlansPage'));
 
 const PageErrorFallback = () => {
   const { t } = useTranslation();
@@ -62,25 +67,25 @@ function AppContent() {
                 <Route path="/prayer" element={<LazyPrayerHub />}>
                   <Route index element={<Navigate to="/prayer/share" replace />} />
                   <Route path="share" element={<LazyPrayerRequest />} />
-                  <Route path="mine" element={<ProtectedRoute><LazyPlaceholder /></ProtectedRoute>} />
-                  <Route path="wall" element={<LazyPlaceholder />} />
+                  <Route path="mine" element={<ProtectedRoute><LazyMyRequests /></ProtectedRoute>} />
+                  <Route path="wall" element={<LazyWallPage />} />
                 </Route>
                 <Route path="/nia" element={<LazyNia />} />
                 <Route path="/testimonies" element={<LazyTestimonies />}>
                   <Route index element={<LazyTestimonies />} />
-                  <Route path="share" element={<ProtectedRoute><LazyPlaceholder /></ProtectedRoute>} />
+                  <Route path="share" element={<ProtectedRoute><LazyTestimonies /></ProtectedRoute>} />
                 </Route>
                 <Route path="/popping" element={<LazyWhatsPopping />}>
                   <Route index element={<Navigate to="/popping/posts" replace />} />
                   <Route path="posts" element={<LazyWhatsPopping />} />
-                  <Route path="plans" element={<LazyPlaceholder />} />
-                  <Route path="plans/:planId" element={<LazyPlaceholder />} />
-                  <Route path="plans/:planId/day/:dayNumber" element={<LazyPlaceholder />} />
+                  <Route path="plans" element={<LazyPlansPage />} />
+                  <Route path="plans/:planId" element={<LazyPlansPage />} />
+                  <Route path="plans/:planId/day/:dayNumber" element={<LazyPlansPage />} />
                 </Route>
-                <Route path="/journal" element={<ProtectedRoute><LazyPlaceholder /></ProtectedRoute>} />
-                <Route path="/journal/new" element={<ProtectedRoute><LazyPlaceholder /></ProtectedRoute>} />
-                <Route path="/journal/:entryId" element={<ProtectedRoute><LazyPlaceholder /></ProtectedRoute>} />
-                <Route path="/settings" element={<ProtectedRoute><LazyPlaceholder /></ProtectedRoute>} />
+                <Route path="/journal" element={<ProtectedRoute><LazyJournalPage /></ProtectedRoute>} />
+                <Route path="/journal/new" element={<ProtectedRoute><LazyJournalPage /></ProtectedRoute>} />
+                <Route path="/journal/:entryId" element={<ProtectedRoute><LazyJournalPage /></ProtectedRoute>} />
+                <Route path="/settings" element={<ProtectedRoute><LazySettings /></ProtectedRoute>} />
                 <Route path="/help" element={<LazyHelp />} />
                 <Route path="/bible" element={<LazyBible />} />
                 <Route path="/login" element={<Login />} />
