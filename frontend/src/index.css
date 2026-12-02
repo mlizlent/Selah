@@ -14,16 +14,16 @@
     --parchment-400: 182 168 148;
     --parchment-500: 146 132 114;
 
-    --lavender-50: 246 242 252;
-    --lavender-100: 238 230 248;
-    --lavender-200: 220 206 240;
-    --lavender-300: 190 166 224;
-    --lavender-400: 160 126 204;
-    --lavender-500: 132 96 178;
-    --lavender-600: 108 74 150;
-    --lavender-700: 88 58 124;
-    --lavender-800: 70 46 100;
-    --lavender-900: 52 34 76;
+    --primary-50: 245 243 255;
+    --primary-100: 237 233 254;
+    --primary-200: 221 214 254;
+    --primary-300: 196 181 253;
+    --primary-400: 167 139 250;
+    --primary-500: 139 92 246;
+    --primary-600: 124 58 237;
+    --primary-700: 109 40 217;
+    --primary-800: 91 33 182;
+    --primary-900: 76 29 149;
 
     --ink-50: 252 250 255;
     --ink-100: 240 236 246;
@@ -50,16 +50,16 @@
       --parchment-400: 92 84 108;
       --parchment-500: 122 112 140;
 
-      --lavender-50: 38 32 52;
-      --lavender-100: 48 40 66;
-      --lavender-200: 64 54 88;
-      --lavender-300: 92 78 130;
-      --lavender-400: 130 110 180;
-      --lavender-500: 157 134 210;
-      --lavender-600: 184 160 230;
-      --lavender-700: 205 186 242;
-      --lavender-800: 224 210 248;
-      --lavender-900: 237 230 253;
+      --primary-50: 38 32 52;
+      --primary-100: 48 40 66;
+      --primary-200: 64 54 88;
+      --primary-300: 92 78 130;
+      --primary-400: 130 110 180;
+      --primary-500: 157 134 210;
+      --primary-600: 184 160 230;
+      --primary-700: 205 186 242;
+      --primary-800: 224 210 248;
+      --primary-900: 237 230 253;
 
       --ink-50: 18 16 24;
       --ink-100: 28 25 36;
@@ -88,7 +88,7 @@
     line-height: 1.6;
   }
   ::selection {
-    @apply bg-lavender-300/40 text-ink-900;
+    @apply bg-primary-300/40 text-ink-900;
   }
 }
 
@@ -97,17 +97,17 @@
     @apply font-serif;
   }
   .eyebrow {
-    @apply uppercase tracking-widest text-lavender-600 font-medium;
+    @apply uppercase tracking-widest text-primary-600 font-medium;
     font-size: 14px;
     line-height: 1.4;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-lavender-600 px-6 py-3 font-medium text-parchment-50 transition-all duration-300 hover:bg-lavender-700 hover:shadow-lg hover:shadow-lavender-600/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 focus-visible:ring-offset-2 focus-visible:ring-offset-parchment-50 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-primary-600 px-6 py-3 font-semibold text-parchment-50 transition-all duration-300 hover:bg-primary-700 hover:shadow-lg hover:shadow-primary-600/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-parchment-50 disabled:opacity-50 disabled:cursor-not-allowed;
     font-size: 14px;
     line-height: 1.4;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-lavender-300 bg-parchment-50/60 px-6 py-3 font-medium text-lavender-700 transition-all duration-300 hover:bg-lavender-50 hover:border-lavender-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-lavender-400 focus-visible:ring-offset-2 focus-visible:ring-offset-parchment-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-primary-300 bg-parchment-50/60 px-6 py-3 font-medium text-primary-700 transition-all duration-300 hover:bg-primary-50 hover:border-primary-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2 focus-visible:ring-offset-parchment-50;
     font-size: 14px;
     line-height: 1.4;
   }
@@ -120,7 +120,7 @@
     @apply rounded-2xl border border-parchment-200 bg-parchment-50/80 backdrop-blur-sm shadow-sm;
   }
   .input-field {
-    @apply w-full rounded-xl border border-parchment-200 bg-parchment-50 px-4 py-3 text-ink-800 placeholder:text-ink-400 transition-colors focus:border-lavender-400 focus:outline-none focus:ring-2 focus:ring-lavender-300/40;
+    @apply w-full rounded-xl border border-parchment-200 bg-parchment-50 px-4 py-3 text-ink-800 placeholder:text-ink-400 transition-colors focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-300/40;
   }
   .verse-card {
     @apply rounded-xl border-l-2 border-gold-400 bg-parchment-100/70 px-5 py-4;
@@ -133,6 +133,10 @@
   .text-d-title { font-size: 19px; line-height: 1.4; }
   .text-d-body { font-size: 17px; line-height: 1.6; }
   .text-d-label { font-size: 14px; line-height: 1.4; }
+
+  .shadow-primary-active {
+    box-shadow: inset 0 -2px 0 0 rgb(var(--primary-300));
+  }
 }
 
 /* Custom scrollbar */

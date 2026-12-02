@@ -18,7 +18,7 @@ import { api } from '@/lib/api';
 const STATUS_META: Record<string, { label: string; icon: typeof Clock; color: string; bg: string }> = {
   pending: { label: 'Pending', icon: Clock, color: 'text-ink-500', bg: 'bg-parchment-100' },
   praying: { label: 'Praying', icon: HandHeart, color: 'text-gold-600', bg: 'bg-gold-500/10' },
-  prayed: { label: 'Prayed', icon: CheckCircle2, color: 'text-lavender-600', bg: 'bg-lavender-50' },
+  prayed: { label: 'Prayed', icon: CheckCircle2, color: 'text-primary-600', bg: 'bg-primary-50' },
 };
 
 export default function PrayerRequestPage() {
@@ -139,7 +139,7 @@ export default function PrayerRequestPage() {
     return (
       <div className="mx-auto max-w-2xl px-6 pt-8 pb-24">
         <div className="card animate-fade-up p-6 text-center sm:p-10">
-          <span className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-lavender-100 text-lavender-600">
+          <span className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary-100 text-primary-600">
             <CheckCircle2 className="h-8 w-8" strokeWidth={1.5} />
           </span>
           <h2 className="font-display text-d-headline sm:text-d-headline font-medium text-ink-800">Your request was received</h2>
@@ -245,8 +245,8 @@ export default function PrayerRequestPage() {
               onClick={() => setAnonymous(true)}
               className={`rounded-xl border p-4 text-left transition-all ${
                 anonymous
-                  ? 'border-lavender-500 bg-lavender-50 ring-2 ring-lavender-300/40'
-                  : 'border-parchment-200 bg-parchment-50 hover:border-lavender-300'
+                  ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-300/40'
+                  : 'border-parchment-200 bg-parchment-50 hover:border-primary-300'
               }`}
             >
               <p className="text-d-body font-medium text-ink-800">Anonymous</p>
@@ -257,8 +257,8 @@ export default function PrayerRequestPage() {
               onClick={() => setAnonymous(false)}
               className={`rounded-xl border p-4 text-left transition-all ${
                 !anonymous
-                  ? 'border-lavender-500 bg-lavender-50 ring-2 ring-lavender-300/40'
-                  : 'border-parchment-200 bg-parchment-50 hover:border-lavender-300'
+                  ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-300/40'
+                  : 'border-parchment-200 bg-parchment-50 hover:border-primary-300'
               }`}
             >
               <p className="text-d-body font-medium text-ink-800">With my name</p>
@@ -291,8 +291,8 @@ export default function PrayerRequestPage() {
                 onClick={() => setCategory(cat.value)}
                 className={`rounded-xl border p-3 text-center transition-all ${
                   category === cat.value
-                    ? 'border-lavender-500 bg-lavender-50 ring-2 ring-lavender-300/40'
-                    : 'border-parchment-200 bg-parchment-50 hover:border-lavender-300'
+                    ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-300/40'
+                    : 'border-parchment-200 bg-parchment-50 hover:border-primary-300'
                 }`}
               >
                 <p className="text-d-label font-medium text-ink-800">{cat.label}</p>
@@ -337,7 +337,7 @@ export default function PrayerRequestPage() {
       {apptSubmitted && (
         <div className="mx-auto max-w-2xl px-6 pt-8 pb-24">
           <div className="card animate-fade-up p-6 text-center sm:p-10">
-            <span className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-lavender-100 text-lavender-600">
+            <span className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary-100 text-primary-600">
               <CheckCircle2 className="h-8 w-8" strokeWidth={1.5} />
             </span>
             <h2 className="font-display text-d-headline sm:text-d-headline font-medium text-ink-800">Appointment requested</h2>

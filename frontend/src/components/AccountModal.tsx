@@ -164,7 +164,7 @@ export default function AccountModal({ open, onClose }: AccountModalProps) {
           )}
 
           {error && <p className="rounded-lg bg-red-50 px-4 py-3 text-d-body text-red-700">{error}</p>}
-          {message && <p className="rounded-lg bg-lavender-50 px-4 py-3 text-d-body text-lavender-700">{message}</p>}
+          {message && <p className="rounded-lg bg-primary-50 px-4 py-3 text-d-body text-primary-700">{message}</p>}
 
           <button type="submit" disabled={submitting} className="btn-primary w-full">
             {submitting ? (
@@ -187,7 +187,7 @@ export default function AccountModal({ open, onClose }: AccountModalProps) {
           {isSignUp ? t('auth.haveAccount') : t('auth.noAccount')}{' '}
           <button
             onClick={resetForm}
-            className="font-medium text-lavender-600 hover:text-lavender-700"
+            className="font-medium text-primary-600 hover:text-primary-700"
           >
             {isSignUp ? t('auth.signIn') : t('auth.signUp')}
           </button>

@@ -9,9 +9,9 @@ import ConfirmDialog from '@/components/ConfirmDialog';
 const STATUS_META: Record<string, { label: string; icon: typeof Clock; color: string; bg: string }> = {
   pending: { label: 'Pending', icon: Clock, color: 'text-ink-500', bg: 'bg-parchment-100' },
   praying: { label: 'Being prayed over', icon: Clock, color: 'text-gold-600', bg: 'bg-gold-500/10' },
-  prayed: { label: 'Prayed for', icon: CheckCircle2, color: 'text-lavender-600', bg: 'bg-lavender-50' },
+  prayed: { label: 'Prayed for', icon: CheckCircle2, color: 'text-primary-600', bg: 'bg-primary-50' },
   scheduled: { label: 'Scheduled', icon: CalendarHeart, color: 'text-gold-600', bg: 'bg-gold-500/10' },
-  completed: { label: 'Completed', icon: CheckCircle2, color: 'text-lavender-600', bg: 'bg-lavender-50' },
+  completed: { label: 'Completed', icon: CheckCircle2, color: 'text-primary-600', bg: 'bg-primary-50' },
 };
 
 const TESTIMONY_STATUS_LABELS: Record<string, { label: string; color: string; bg: string }> = {
@@ -95,13 +95,13 @@ export default function MyRequests() {
 
       {loading ? (
         <div className="flex justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-lavender-400" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary-400" />
         </div>
       ) : (
         <div className="space-y-8">
           <section>
             <h2 className="font-display text-d-title font-semibold text-ink-800 mb-4 flex items-center gap-2">
-              <Quote className="h-5 w-5 text-lavender-600" strokeWidth={1.5} />
+              <Quote className="h-5 w-5 text-primary-600" strokeWidth={1.5} />
               {t('myRequests.testimonies') || 'Testimonies'}
             </h2>
             {testimonies.length === 0 ? (
@@ -226,7 +226,7 @@ export default function MyRequests() {
                       </div>
                       <p className="mt-3 text-d-body leading-relaxed text-ink-700">{a.reason}</p>
                       <div className="mt-3 flex items-center gap-2 rounded-lg bg-parchment-100 px-3 py-2 text-d-body text-ink-700">
-                        <Mail className="h-4 w-4 text-lavender-600" />
+                        <Mail className="h-4 w-4 text-primary-600" />
                         <span className="font-medium">{a.contact}</span>
                       </div>
                       <p className="mt-3 text-d-label text-ink-400">

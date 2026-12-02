@@ -112,13 +112,13 @@ export default function Companion() {
           ))}
           {thinking && (
             <div className="flex items-center gap-2 text-ink-400">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lavender-100 text-lavender-500">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-primary-500">
                 <Sparkles className="h-4 w-4" />
               </span>
               <div className="flex gap-1">
-                <span className="h-2 w-2 animate-soft-pulse rounded-full bg-lavender-300" />
-                <span className="h-2 w-2 animate-soft-pulse rounded-full bg-lavender-300" style={{ animationDelay: '0.3s' }} />
-                <span className="h-2 w-2 animate-soft-pulse rounded-full bg-lavender-300" style={{ animationDelay: '0.6s' }} />
+                <span className="h-2 w-2 animate-soft-pulse rounded-full bg-primary-300" />
+                <span className="h-2 w-2 animate-soft-pulse rounded-full bg-primary-300" style={{ animationDelay: '0.3s' }} />
+                <span className="h-2 w-2 animate-soft-pulse rounded-full bg-primary-300" style={{ animationDelay: '0.6s' }} />
               </div>
             </div>
           )}
@@ -133,7 +133,7 @@ export default function Companion() {
                 <button
                   key={s}
                   onClick={() => send(s)}
-                  className="rounded-full border border-parchment-200 bg-parchment-50 px-3 py-1.5 text-d-label text-ink-600 transition-colors hover:border-lavender-300 hover:bg-lavender-50"
+                  className="rounded-full border border-parchment-200 bg-parchment-50 px-3 py-1.5 text-d-label text-ink-600 transition-colors hover:border-primary-300 hover:bg-primary-50"
                 >
                   {s}
                 </button>
@@ -198,7 +198,7 @@ function MessageBubble({
   if (isUser) {
     return (
       <div className="flex justify-end animate-fade-up">
-        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-lavender-600 px-4 py-3 text-d-body leading-relaxed text-parchment-50">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-primary-600 px-4 py-3 text-d-body leading-relaxed text-parchment-50">
           {message.text}
         </div>
       </div>
@@ -207,7 +207,7 @@ function MessageBubble({
 
   return (
     <div className="flex justify-start animate-fade-up">
-      <span className="mr-2 mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-lavender-100 text-lavender-600">
+      <span className="mr-2 mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-600">
         <Sparkles className="h-4 w-4" strokeWidth={1.5} />
       </span>
         <div className="max-w-[85%] space-y-3">
@@ -258,7 +258,7 @@ function MessageBubble({
           <div className="flex flex-wrap gap-2 pt-1">
             <button
               onClick={() => onEscalate('prayer')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-lavender-300 bg-lavender-50 px-3 py-1.5 text-d-label font-medium text-lavender-700 transition-colors hover:bg-lavender-100"
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary-300 bg-primary-50 px-3 py-1.5 text-d-label font-medium text-primary-700 transition-colors hover:bg-primary-100"
             >
               <HandHeart className="h-3.5 w-3.5" />
               Send this as a prayer request
@@ -358,7 +358,7 @@ function EscalationModal({
       <div className="card w-full max-w-md p-6 animate-fade-up">
         {done ? (
           <div className="text-center">
-            <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-lavender-100 text-lavender-600">
+            <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600">
               <CheckCircle2 className="h-6 w-6" strokeWidth={1.5} />
             </span>
             <h3 className="font-display text-d-title font-semibold text-ink-800">
@@ -369,7 +369,7 @@ function EscalationModal({
                 ? 'A spiritual leader will pray over what you shared.'
                 : 'The Priestess will reach out to schedule a time with you.'}
             </p>
-            <p className="mt-4 rounded-lg bg-lavender-50 px-3 py-2 font-mono text-d-label text-ink-600 select-all">{done}</p>
+            <p className="mt-4 rounded-lg bg-primary-50 px-3 py-2 font-mono text-d-label text-ink-600 select-all">{done}</p>
             <button onClick={onClose} className="btn-primary mt-5 w-full">
               Close
             </button>
@@ -377,7 +377,7 @@ function EscalationModal({
         ) : (
           <>
             <div className="mb-5 flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-lavender-100 text-lavender-600">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-100 text-primary-600">
                 {type === 'prayer' ? <HandHeart className="h-4 w-4" /> : <CalendarHeart className="h-4 w-4" />}
               </span>
               <h3 className="font-display text-d-title font-semibold text-ink-800">
@@ -396,7 +396,7 @@ function EscalationModal({
                     type="button"
                     onClick={() => setAnonymous(true)}
                     className={`flex-1 rounded-lg border px-3 py-2 text-d-label font-medium transition-all ${
-                      anonymous ? 'border-lavender-500 bg-lavender-50' : 'border-parchment-200'
+                      anonymous ? 'border-primary-500 bg-primary-50' : 'border-parchment-200'
                     }`}
                   >
                     Anonymous
@@ -405,7 +405,7 @@ function EscalationModal({
                     type="button"
                     onClick={() => setAnonymous(false)}
                     className={`flex-1 rounded-lg border px-3 py-2 text-d-label font-medium transition-all ${
-                      !anonymous ? 'border-lavender-500 bg-lavender-50' : 'border-parchment-200'
+                      !anonymous ? 'border-primary-500 bg-primary-50' : 'border-parchment-200'
                     }`}
                   >
                     With my name

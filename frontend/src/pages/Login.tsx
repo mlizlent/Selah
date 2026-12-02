@@ -56,7 +56,7 @@ export default function Login({ onDone }: LoginProps = {}) {
   if (loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-lavender-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary-500" />
       </div>
     );
   }
@@ -108,7 +108,7 @@ export default function Login({ onDone }: LoginProps = {}) {
           )}
 
           {resetSent && (
-            <div className="flex items-start gap-2 rounded-lg bg-lavender-50 px-4 py-3 text-d-body text-lavender-700">
+            <div className="flex items-start gap-2 rounded-lg bg-primary-50 px-4 py-3 text-d-body text-primary-700">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{t('auth.resetSent')}</span>
             </div>
@@ -123,7 +123,7 @@ export default function Login({ onDone }: LoginProps = {}) {
               type="button"
               onClick={handleForgotPassword}
               disabled={submitting}
-              className="w-full text-center text-d-body font-medium text-lavender-600 hover:text-lavender-700 disabled:opacity-50"
+              className="w-full text-center text-d-body font-medium text-primary-600 hover:text-primary-700 disabled:opacity-50"
             >
               {t('auth.forgotPassword')}
             </button>

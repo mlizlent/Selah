@@ -93,14 +93,14 @@ export default function Home({ onNavigate }: HomeProps) {
               className="card group flex flex-col p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-md"
               style={{ animationDelay: `${i * 100}ms` }}
             >
-              <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-lavender-100 text-lavender-600 transition-colors group-hover:bg-lavender-600 group-hover:text-parchment-50">
+              <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600 transition-colors group-hover:bg-primary-600 group-hover:text-parchment-50">
                 <f.icon className="h-5 w-5" strokeWidth={1.5} />
               </span>
               <h3 className="font-display text-d-title font-semibold text-ink-800">{t(`home.features.${f.key}.title`)}</h3>
               <p className="mt-3 flex-1 text-d-body leading-relaxed text-ink-500">{t(`home.features.${f.key}.desc`)}</p>
               <button
                 onClick={() => onNavigate(f.page)}
-                className="mt-6 inline-flex items-center gap-1.5 text-d-body font-medium text-lavender-600 transition-colors hover:text-lavender-700"
+                className="mt-6 inline-flex items-center gap-1.5 text-d-body font-medium text-primary-600 transition-colors hover:text-primary-700"
               >
                 {t(`home.features.${f.key}.cta`)}
                 <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -111,7 +111,7 @@ export default function Home({ onNavigate }: HomeProps) {
       </section>
 
       {/* Verse banner */}
-      <section className="relative overflow-hidden py-24" style={{ backgroundColor: '#7D5F99' }}>
+        <section className="relative overflow-hidden py-24 bg-primary-700">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute -left-20 top-0 h-72 w-72 animate-breath rounded-full bg-gold-400 blur-3xl" />
           <div className="absolute -right-20 bottom-0 h-72 w-72 animate-breath rounded-full bg-parchment-200 blur-3xl" style={{ animationDelay: '2s' }} />

@@ -48,7 +48,7 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
       {/* Toggle button - fixed top-left */}
       <button
         onClick={() => setOpen((o) => !o)}
-        className="fixed top-4 left-4 z-50 rounded-lg border border-parchment-200 bg-parchment-50/95 p-2.5 text-ink-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-lavender-50 hover:text-lavender-700"
+        className="fixed top-4 left-4 z-50 rounded-lg border border-parchment-200 bg-parchment-50/95 p-2.5 text-ink-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-primary-50 hover:text-primary-700"
         aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')}
         aria-expanded={open}
         aria-controls="sidebar-drawer"
@@ -59,7 +59,7 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
       {/* Language toggle - fixed top-right */}
       <button
         onClick={toggleLanguage}
-        className="fixed top-4 right-4 z-50 inline-flex items-center gap-2 rounded-lg border border-parchment-200 bg-parchment-50/95 px-3 py-2 text-d-label font-medium text-ink-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-lavender-50 hover:text-lavender-700"
+        className="fixed top-4 right-4 z-50 inline-flex items-center gap-2 rounded-lg border border-parchment-200 bg-parchment-50/95 px-3 py-2 text-d-label font-medium text-ink-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-primary-50 hover:text-primary-700"
         aria-label={currentLang.startsWith('sw') ? t('language.toggleToEn') : t('language.toggleToSw')}
       >
         <Languages className="h-4 w-4" />
@@ -89,7 +89,7 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
       >
         <div className="flex h-full flex-col">
           <div className="flex items-center gap-2.5 px-6 py-6">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-lavender-700 text-parchment-50 shadow-sm">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-700 text-parchment-50 shadow-sm">
               <Heart className="h-4 w-4" strokeWidth={1.5} />
             </span>
             <span className="font-display text-d-headline font-semibold tracking-wide text-ink-900">{t('common.appName')}</span>
@@ -102,8 +102,8 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
                 onClick={() => go(link.id)}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-d-body font-medium transition-all ${
                   page === link.id
-                    ? 'bg-lavender-100 text-lavender-700 shadow-[inset_0_-2px_0_0_#c8a2ff]'
-                    : 'text-ink-700 hover:bg-lavender-50/70 hover:text-lavender-700'
+                    ? 'bg-primary-100 text-primary-700 shadow-primary-active'
+                    : 'text-ink-700 hover:bg-primary-50/70 hover:text-primary-700'
                 }`}
               >
                 {t(link.labelKey)}
@@ -114,8 +114,8 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
                 onClick={() => go('priestess')}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-d-body font-medium transition-all ${
                   page === 'priestess'
-                    ? 'bg-lavender-100 text-lavender-700 shadow-[inset_0_-2px_0_0_#c8a2ff]'
-                    : 'text-ink-700 hover:bg-lavender-50/70 hover:text-lavender-700'
+                    ? 'bg-primary-100 text-primary-700 shadow-primary-active'
+                    : 'text-ink-700 hover:bg-primary-50/70 hover:text-primary-700'
                 }`}
               >
                 {t('nav.priestess')}
@@ -126,8 +126,8 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
                 onClick={() => go('admin dashboard')}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-d-body font-medium transition-all ${
                   page === 'admin dashboard'
-                    ? 'bg-lavender-100 text-lavender-700 shadow-[inset_0_-2px_0_0_#c8a2ff]'
-                    : 'text-ink-700 hover:bg-lavender-50/70 hover:text-lavender-700'
+                    ? 'bg-primary-100 text-primary-700 shadow-primary-active'
+                    : 'text-ink-700 hover:bg-primary-50/70 hover:text-primary-700'
                 }`}
               >
                 {t('nav.adminDashboard')}
@@ -138,7 +138,7 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
           <div className="border-t border-parchment-200 p-4">
             <button
               onClick={toggleLanguage}
-              className="mb-3 flex w-full items-center justify-center gap-2 rounded-lg border border-parchment-200 bg-parchment-50 px-3 py-2 text-d-label font-medium text-ink-700 transition-colors hover:bg-lavender-50 hover:text-lavender-700"
+              className="mb-3 flex w-full items-center justify-center gap-2 rounded-lg border border-parchment-200 bg-parchment-50 px-3 py-2 text-d-label font-medium text-ink-700 transition-colors hover:bg-primary-50 hover:text-primary-700"
             >
               <Languages className="h-4 w-4" />
               {currentLang.startsWith('sw') ? t('language.en') : t('language.sw')}

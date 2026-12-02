@@ -43,7 +43,7 @@ export default function CrisisResources() {
       case 'hotline': return <Phone className="h-5 w-5 text-blue-600" />;
       case 'text': return <MessageSquare className="h-5 w-5 text-green-600" />;
       case 'service': return <Globe className="h-5 w-5 text-amber-600" />;
-      default: return <Shield className="h-5 w-5 text-lavender-600" />;
+      default: return <Shield className="h-5 w-5 text-primary-600" />;
     }
   };
 
@@ -61,7 +61,7 @@ export default function CrisisResources() {
     return (
       <div className="mx-auto max-w-4xl px-6 pt-8 pb-24">
         <div className="flex justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-lavender-400" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary-400" />
         </div>
       </div>
     );

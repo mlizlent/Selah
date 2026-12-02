@@ -68,11 +68,11 @@ export default function Testimonies() {
 
       {loading ? (
         <div className="flex justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-lavender-400" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary-400" />
         </div>
       ) : testimonies.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 p-8 text-center sm:p-16">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-lavender-100 text-lavender-500">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-100 text-primary-500">
             <Quote className="h-6 w-6" strokeWidth={1.5} />
           </span>
           <h3 className="font-display text-d-title font-medium text-ink-700">{t('testimonies.emptyTitle') || 'No testimonies yet'}</h3>
@@ -121,7 +121,7 @@ export default function Testimonies() {
   );
 }
 
-const CARD_TINTS = ['bg-parchment-50', 'bg-lavender-50/60', 'bg-gold-500/5'];
+const CARD_TINTS = ['bg-parchment-50', 'bg-primary-50/60', 'bg-gold-500/5'];
 
 function TestimonyCard({ testimony, index, onReport }: { testimony: Testimony; index: number; onReport: (id: string, title: string) => void }) {
   const tint = CARD_TINTS[index % CARD_TINTS.length];
@@ -136,7 +136,7 @@ function TestimonyCard({ testimony, index, onReport }: { testimony: Testimony; i
       <p className="mt-3 text-d-body leading-relaxed text-ink-600">{testimony.body}</p>
       <div className="mt-5 flex items-center justify-between border-t border-parchment-200 pt-4">
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lavender-100 text-lavender-600">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-100 text-primary-600">
             <Heart className="h-3 w-3" strokeWidth={1.5} />
           </span>
           <div>
@@ -212,7 +212,7 @@ function TestimonyForm({ onClose, onSubmitted }: { onClose: () => void; onSubmit
       <div className="card w-full max-w-lg p-6 animate-fade-up">
         {done ? (
           <div className="text-center py-4">
-            <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-lavender-100 text-lavender-600">
+            <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600">
               <CheckCircle2 className="h-6 w-6" strokeWidth={1.5} />
             </span>
             <h3 className="font-display text-d-title font-semibold text-ink-800">{t('testimonies.thankYou') || 'Thank you for sharing'}</h3>
@@ -226,7 +226,7 @@ function TestimonyForm({ onClose, onSubmitted }: { onClose: () => void; onSubmit
         ) : (
           <>
             <div className="mb-5 flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-lavender-100 text-lavender-600">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-100 text-primary-600">
                 <Sparkles className="h-4 w-4" />
               </span>
               <h3 className="font-display text-d-title font-semibold text-ink-800">{t('testimonies.formTitle') || 'Share your testimony'}</h3>
@@ -238,7 +238,7 @@ function TestimonyForm({ onClose, onSubmitted }: { onClose: () => void; onSubmit
                   type="button"
                   onClick={() => setAnonymous(true)}
                   className={`flex-1 rounded-lg border px-3 py-2 text-d-label font-medium transition-all ${
-                    anonymous ? 'border-lavender-500 bg-lavender-50' : 'border-parchment-200'
+                    anonymous ? 'border-primary-500 bg-primary-50' : 'border-parchment-200'
                   }`}
                 >
                   {t('testimonies.anonymous') || 'Anonymous'}
@@ -247,7 +247,7 @@ function TestimonyForm({ onClose, onSubmitted }: { onClose: () => void; onSubmit
                   type="button"
                   onClick={() => setAnonymous(false)}
                   className={`flex-1 rounded-lg border px-3 py-2 text-d-label font-medium transition-all ${
-                    !anonymous ? 'border-lavender-500 bg-lavender-50' : 'border-parchment-200'
+                    !anonymous ? 'border-primary-500 bg-primary-50' : 'border-parchment-200'
                   }`}
                 >
                   {t('testimonies.withName') || 'With my name'}

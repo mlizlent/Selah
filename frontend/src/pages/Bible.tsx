@@ -304,7 +304,7 @@ export default function Bible() {
                   setSearchResults(null);
                   setSearchQuery('');
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-parchment-200 bg-parchment-50 px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:border-lavender-300 hover:text-lavender-700"
+                className="inline-flex items-center gap-1.5 rounded-full border border-parchment-200 bg-parchment-50 px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:border-primary-300 hover:text-primary-700"
               >
                 <X className="h-3.5 w-3.5" />
                 {t('common.clear')}
@@ -331,11 +331,11 @@ export default function Bible() {
                   setShowChapterPicker(false);
                   setShowBookmarks(false);
                 }}
-                className="group w-full rounded-xl border border-parchment-200 bg-parchment-100/40 p-4 text-left transition-all hover:border-lavender-300 hover:bg-lavender-50/40"
+                className="group w-full rounded-xl border border-parchment-200 bg-parchment-100/40 p-4 text-left transition-all hover:border-primary-300 hover:bg-primary-50/40"
               >
                 <div className="flex items-center justify-between">
                   <span className="text-d-label font-medium uppercase tracking-wide text-ink-400">{t('bible.currentPassage')}</span>
-                  <BookOpen className="h-4 w-4 text-lavender-600" />
+                  <BookOpen className="h-4 w-4 text-primary-600" />
                 </div>
                 <p className="mt-2 font-display text-d-headline font-semibold leading-tight text-ink-800">{selectedBook.name}</p>
                 <p className="mt-1 text-d-body text-ink-500">Chapter {chapter} · {translation.short}</p>
@@ -351,8 +351,8 @@ export default function Bible() {
                   }}
                   className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-d-label font-medium transition-colors ${
                     showChapterPicker
-                      ? 'border-lavender-300 bg-lavender-50 text-lavender-700'
-                      : 'border-parchment-200 bg-parchment-50 text-ink-600 hover:border-lavender-300 hover:text-lavender-700'
+                      ? 'border-primary-300 bg-primary-50 text-primary-700'
+                      : 'border-parchment-200 bg-parchment-50 text-ink-600 hover:border-primary-300 hover:text-primary-700'
                   }`}
                 >
                   {t('common.chapters')}
@@ -399,7 +399,7 @@ export default function Bible() {
                     const book = BIBLE_BOOKS.find((b) => b.name === lastRead.book);
                     if (book) goToChapter(book, lastRead.chapter);
                   }}
-                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-lavender-600/10 px-4 py-2.5 text-d-body font-medium text-lavender-700 transition-colors hover:bg-lavender-600/15"
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600/10 px-4 py-2.5 text-d-body font-medium text-primary-700 transition-colors hover:bg-primary-600/15"
                 >
                   <Play className="h-4 w-4" />
                   {t('bible.continueReading', { book: lastRead.book, chapter: lastRead.chapter })}
@@ -427,7 +427,7 @@ export default function Bible() {
                         if (book) goToChapter(book, parsed.chapter);
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-parchment-200 bg-parchment-50/60 px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:border-lavender-300 hover:text-lavender-700"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-parchment-200 bg-parchment-50/60 px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:border-primary-300 hover:text-primary-700"
                   >
                     {q.label}
                     <ArrowRight className="h-3 w-3" />
@@ -459,8 +459,8 @@ export default function Bible() {
                         onClick={() => goToChapter(book, 1)}
                         className={`rounded-xl px-3 py-2.5 text-left text-d-body transition-all ${
                           book.name === selectedBook.name
-                            ? 'bg-lavender-600 text-parchment-50 shadow-sm shadow-lavender-600/20'
-                            : 'border border-parchment-200 bg-parchment-50 text-ink-600 hover:border-lavender-300 hover:bg-lavender-50'
+                            ? 'bg-primary-600 text-parchment-50 shadow-sm shadow-primary-600/20'
+                            : 'border border-parchment-200 bg-parchment-50 text-ink-600 hover:border-primary-300 hover:bg-primary-50'
                         }`}
                       >
                         {book.name}
@@ -477,8 +477,8 @@ export default function Bible() {
                         onClick={() => goToChapter(book, 1)}
                         className={`rounded-xl px-3 py-2.5 text-left text-d-body transition-all ${
                           book.name === selectedBook.name
-                            ? 'bg-lavender-600 text-parchment-50 shadow-sm shadow-lavender-600/20'
-                            : 'border border-parchment-200 bg-parchment-50 text-ink-600 hover:border-lavender-300 hover:bg-lavender-50'
+                            ? 'bg-primary-600 text-parchment-50 shadow-sm shadow-primary-600/20'
+                            : 'border border-parchment-200 bg-parchment-50 text-ink-600 hover:border-primary-300 hover:bg-primary-50'
                         }`}
                       >
                         {book.name}
@@ -509,8 +509,8 @@ export default function Bible() {
                       onClick={() => goToChapter(selectedBook, ch)}
                       className={`rounded-xl px-3 py-2.5 text-d-body font-medium transition-all ${
                         ch === chapter
-                          ? 'bg-lavender-600 text-parchment-50 shadow-sm shadow-lavender-600/20'
-                          : 'border border-parchment-200 bg-parchment-50 text-ink-600 hover:border-lavender-300 hover:bg-lavender-50'
+                          ? 'bg-primary-600 text-parchment-50 shadow-sm shadow-primary-600/20'
+                          : 'border border-parchment-200 bg-parchment-50 text-ink-600 hover:border-primary-300 hover:bg-primary-50'
                       }`}
                     >
                       {ch}
@@ -541,14 +541,14 @@ export default function Bible() {
                     {bookmarks.map((bm) => {
                       const book = BIBLE_BOOKS.find((b) => b.name === bm.book);
                       return (
-                        <div key={bm.id} className="group flex items-start gap-3 rounded-xl border border-parchment-200 bg-parchment-50/60 p-4 transition-colors hover:border-lavender-200 hover:bg-parchment-50">
+                        <div key={bm.id} className="group flex items-start gap-3 rounded-xl border border-parchment-200 bg-parchment-50/60 p-4 transition-colors hover:border-primary-200 hover:bg-parchment-50">
                           <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-500/15">
                             <Star className="h-4 w-4 text-gold-500" fill="currentColor" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <button
                               onClick={() => book && goToBookmark(book, bm.chapter)}
-                              className="text-d-body font-medium text-lavender-700 hover:text-lavender-800"
+                              className="text-d-body font-medium text-primary-700 hover:text-primary-800"
                             >
                               {bm.book} {bm.chapter}:{bm.verse}
                             </button>
@@ -589,16 +589,16 @@ export default function Bible() {
                         <button
                           key={book.name}
                           onClick={() => goToChapter(book, 1)}
-                          className="group w-full flex items-center justify-between rounded-xl border border-parchment-200 bg-parchment-50 px-4 py-3 text-left transition-all hover:border-lavender-300 hover:bg-lavender-50"
+                          className="group w-full flex items-center justify-between rounded-xl border border-parchment-200 bg-parchment-50 px-4 py-3 text-left transition-all hover:border-primary-300 hover:bg-primary-50"
                         >
                           <div className="flex items-center gap-3">
-                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-lavender-100 text-d-label font-semibold text-lavender-700">{book.bookId}</span>
+                            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 text-d-label font-semibold text-primary-700">{book.bookId}</span>
                             <div>
                               <p className="font-display text-d-body font-semibold text-ink-800">{book.name}</p>
                               <p className="text-d-label text-ink-500">{book.chapters} {t('bible.chapters')}</p>
                             </div>
                           </div>
-                          <ChevronRight className="h-5 w-5 text-ink-400 group-hover:text-lavender-600 transition-colors" />
+                          <ChevronRight className="h-5 w-5 text-ink-400 group-hover:text-primary-600 transition-colors" />
                         </button>
                       ))}
                     </div>
@@ -610,7 +610,7 @@ export default function Bible() {
                         <button
                           key={book.name}
                           onClick={() => goToChapter(book, 1)}
-                          className="group w-full flex items-center justify-between rounded-xl border border-parchment-200 bg-parchment-50 px-4 py-3 text-left transition-all hover:border-lavender-300 hover:bg-lavender-50"
+                          className="group w-full flex items-center justify-between rounded-xl border border-parchment-200 bg-parchment-50 px-4 py-3 text-left transition-all hover:border-primary-300 hover:bg-primary-50"
                         >
                           <div className="flex items-center gap-3">
                             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-100 text-d-label font-semibold text-gold-700">{book.bookId - 39}</span>
@@ -619,7 +619,7 @@ export default function Bible() {
                               <p className="text-d-label text-ink-500">{book.chapters} {t('bible.chapters')}</p>
                             </div>
                           </div>
-                          <ChevronRight className="h-5 w-5 text-ink-400 group-hover:text-lavender-600 transition-colors" />
+                          <ChevronRight className="h-5 w-5 text-ink-400 group-hover:text-primary-600 transition-colors" />
                         </button>
                       ))}
                     </div>
@@ -639,16 +639,16 @@ export default function Bible() {
                 <VerseSkeleton />
               </div>
             ) : error ? (
-              <div className="card border-lavender-200/60 bg-lavender-50/40 px-6 py-10 text-center">
+              <div className="card border-primary-200/60 bg-primary-50/40 px-6 py-10 text-center">
                 <div className="mx-auto max-w-md">
-                  <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-lavender-100">
-                    <BookOpen className="h-6 w-6 text-lavender-600" />
+                  <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary-100">
+                    <BookOpen className="h-6 w-6 text-primary-600" />
                   </div>
                   <h3 className="font-display text-d-title font-semibold text-ink-800">{t('bible.unableToLoad')}</h3>
                   <p className="mt-2 text-d-body text-ink-600">{error.message}</p>
                   <button
                     onClick={retryLoadChapter}
-                    className="mt-4 inline-flex items-center gap-2 rounded-full border border-lavender-300 bg-lavender-600 px-5 py-2.5 text-d-body font-medium text-parchment-50 transition-all hover:bg-lavender-700 hover:border-lavender-400"
+                    className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary-300 bg-primary-600 px-5 py-2.5 text-d-body font-medium text-parchment-50 transition-all hover:bg-primary-700 hover:border-primary-400"
                   >
                     <Loader2 className="h-4 w-4" />
                     {t('bible.tryAgain')}
@@ -670,7 +670,7 @@ export default function Bible() {
                     <span className="text-d-label text-ink-400">{t('bible.progress')}</span>
                     <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-parchment-200">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-lavender-500 to-gold-500 transition-all duration-300"
+                        className="h-full rounded-full bg-gradient-to-r from-primary-500 to-gold-500 transition-all duration-300"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
@@ -687,7 +687,7 @@ export default function Bible() {
                           isBookmarked(v) ? 'bg-gold-400/10 ring-1 ring-inset ring-gold-400/30' : ''
                         }`}
                       >
-                        <span className="mt-1 inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-parchment-200/70 px-2 text-d-label font-semibold text-ink-500 group-hover:bg-lavender-100 group-hover:text-lavender-700">
+                        <span className="mt-1 inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded-full bg-parchment-200/70 px-2 text-d-label font-semibold text-ink-500 group-hover:bg-primary-100 group-hover:text-primary-700">
                           {v.verse}
                         </span>
                         <p className="flex-1 font-display text-d-title leading-[1.8] text-ink-700">
@@ -707,7 +707,7 @@ export default function Bible() {
                           </button>
                           <button
                             onClick={() => copyVerse(v)}
-                            className="rounded-full p-2 text-ink-400 transition-colors hover:bg-parchment-200 hover:text-lavender-700"
+                            className="rounded-full p-2 text-ink-400 transition-colors hover:bg-parchment-200 hover:text-primary-700"
                             aria-label={t('bible.copyVerse')}
                           >
                             {copiedVerse === v.verse ? (
@@ -738,7 +738,7 @@ export default function Bible() {
                       }
                     }}
                     disabled={loading || (selectedBook.name === 'Genesis' && chapter === 1)}
-                    className="inline-flex items-center gap-2 rounded-full border border-parchment-200 bg-parchment-50 px-4 py-2.5 text-d-body font-medium text-ink-600 transition-all hover:border-lavender-300 hover:text-lavender-700 disabled:opacity-30 disabled:hover:border-parchment-200 disabled:hover:text-ink-600"
+                    className="inline-flex items-center gap-2 rounded-full border border-parchment-200 bg-parchment-50 px-4 py-2.5 text-d-body font-medium text-ink-600 transition-all hover:border-primary-300 hover:text-primary-700 disabled:opacity-30 disabled:hover:border-parchment-200 disabled:hover:text-ink-600"
                   >
                     <ChevronLeft className="h-4 w-4" />
                     {t('common.previous')}
@@ -761,7 +761,7 @@ export default function Bible() {
                       }
                     }}
                     disabled={loading || (selectedBook.name === 'Revelation' && chapter === selectedBook.chapters)}
-                    className="inline-flex items-center gap-2 rounded-full border border-parchment-200 bg-parchment-50 px-4 py-2.5 text-d-body font-medium text-ink-600 transition-all hover:border-lavender-300 hover:text-lavender-700 disabled:opacity-30 disabled:hover:border-parchment-200 disabled:hover:text-ink-600"
+                    className="inline-flex items-center gap-2 rounded-full border border-parchment-200 bg-parchment-50 px-4 py-2.5 text-d-body font-medium text-ink-600 transition-all hover:border-primary-300 hover:text-primary-700 disabled:opacity-30 disabled:hover:border-parchment-200 disabled:hover:text-ink-600"
                   >
                     {t('common.next')}
                     <ChevronRight className="h-4 w-4" />
@@ -773,7 +773,7 @@ export default function Bible() {
                   <div className="border-t border-parchment-200 bg-parchment-50/50 px-4 py-3 sm:px-8">
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-d-label text-ink-500">
                       <div className="flex items-center gap-2">
-                        <Scale className="h-4 w-4 text-lavender-600" />
+                        <Scale className="h-4 w-4 text-primary-600" />
                         <span className="font-medium text-ink-600">{manifest.name}</span>
                         <span className="text-ink-400">·</span>
                         <span className="text-ink-400">{manifest.language.toUpperCase()}</span>

@@ -69,7 +69,7 @@ export default function WhatsPopping() {
             <button
               key={post.id}
               onClick={() => setActivePost(post)}
-              className="card h-full p-6 text-left transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-lavender-600/10"
+              className="card h-full p-6 text-left transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-primary-600/10"
             >
               <h3 className="font-display text-d-title font-semibold text-ink-800 line-clamp-2">{post.title}</h3>
               <p className="mt-3 text-d-body leading-relaxed text-ink-500 line-clamp-3">{post.body}</p>

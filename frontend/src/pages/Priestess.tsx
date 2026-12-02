@@ -146,7 +146,7 @@ function TabButton({
     <button
       onClick={onClick}
       className={`relative flex flex-1 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-d-body font-medium transition-all ${
-        active ? 'bg-lavender-600 text-parchment-50 shadow-sm' : 'text-ink-500 hover:text-lavender-600'
+        active ? 'bg-primary-600 text-parchment-50 shadow-sm' : 'text-ink-500 hover:text-primary-600'
       }`}
     >
       <Icon className="h-4 w-4" strokeWidth={1.5} />
@@ -166,7 +166,7 @@ function TabButton({
 const STATUS_META: Record<PrayerStatus, { label: string; icon: LucideIcon; color: string; bg: string }> = {
   pending: { label: 'Pending', icon: Clock, color: 'text-ink-500', bg: 'bg-parchment-100' },
   praying: { label: 'Praying', icon: HandHeart, color: 'text-gold-600', bg: 'bg-gold-500/10' },
-  prayed: { label: 'Prayed', icon: CheckCircle2, color: 'text-lavender-600', bg: 'bg-lavender-50' },
+  prayed: { label: 'Prayed', icon: CheckCircle2, color: 'text-primary-600', bg: 'bg-primary-50' },
 };
 
 const CAT_LABEL = (c: PrayerCategory) => PRAYER_CATEGORIES.find((x) => x.value === c)?.label ?? c;
@@ -332,7 +332,7 @@ function AppointmentList({ appointments, onUpdate }: { appointments: Appointment
   const APPT_META: Record<string, { label: string; color: string; bg: string }> = {
     pending: { label: 'Pending', color: 'text-ink-500', bg: 'bg-parchment-100' },
     scheduled: { label: 'Scheduled', color: 'text-gold-600', bg: 'bg-gold-500/10' },
-    completed: { label: 'Completed', color: 'text-lavender-600', bg: 'bg-lavender-50' },
+    completed: { label: 'Completed', color: 'text-primary-600', bg: 'bg-primary-50' },
   };
 
   return (
@@ -362,7 +362,7 @@ function AppointmentList({ appointments, onUpdate }: { appointments: Appointment
             </div>
             <p className="mt-3 text-d-body leading-relaxed text-ink-700">{a.reason}</p>
             <div className="mt-3 flex items-center gap-2 rounded-lg bg-parchment-100 px-3 py-2 text-d-body text-ink-700">
-              <Mail className="h-4 w-4 text-lavender-600" />
+              <Mail className="h-4 w-4 text-primary-600" />
               <span className="font-medium">{a.contact}</span>
             </div>
             {a.status !== 'completed' && (
@@ -518,7 +518,7 @@ function TestimonyReview({ testimonies, onUpdate }: { testimonies: Testimony[]; 
         <div>
           <div className="mb-3 flex items-center justify-between">
             <h3 className="flex items-center gap-2 font-display text-d-title font-semibold text-ink-800">
-              <CheckCircle2 className="h-4 w-4 text-lavender-500" />
+              <CheckCircle2 className="h-4 w-4 text-primary-500" />
               Published ({approved.length})
             </h3>
             <button
@@ -734,7 +734,7 @@ function ModerationQueue({ queue, loading, onUpdate }: { queue: Testimony[]; loa
                       </button>
                     )}
                     {t.crisis_flagged && t.user_id && (
-                      <button onClick={() => viewAuthor(t.id, t.title)} className="btn-ghost py-2 text-d-label text-lavender-600 hover:text-lavender-700 w-full">
+                      <button onClick={() => viewAuthor(t.id, t.title)} className="btn-ghost py-2 text-d-label text-primary-600 hover:text-primary-700 w-full">
                         <Eye className="h-3.5 w-3.5" />
                         View Author (Crisis)
                       </button>
@@ -757,7 +757,7 @@ function ModerationQueue({ queue, loading, onUpdate }: { queue: Testimony[]; loa
     <div className="space-y-4">
       <div className="mb-6 p-4 bg-parchment-50 rounded-xl border border-parchment-200">
         <h3 className="font-display text-d-title font-semibold text-ink-800 flex items-center gap-2">
-          <Shield className="h-5 w-5 text-lavender-600" />
+          <Shield className="h-5 w-5 text-primary-600" />
           Moderation Queue
         </h3>
         <p className="mt-1 text-d-body text-ink-500">
@@ -947,7 +947,7 @@ function PriestessPosts({ posts, onUpdate }: { posts: PriestessPost[]; onUpdate:
     <div className="space-y-6">
       <form onSubmit={submitPost} className="card space-y-4 p-6">
         <div>
-          <p className="eyebrow text-lavender-600">Community updates</p>
+          <p className="eyebrow text-primary-600">Community updates</p>
           <h3 className="font-display text-d-title font-semibold text-ink-800">Create a post</h3>
           <p className="mt-1 text-d-body text-ink-500">Share something with the Selah community. It will appear on the "What's popping" page.</p>
         </div>
@@ -959,7 +959,7 @@ function PriestessPosts({ posts, onUpdate }: { posts: PriestessPost[]; onUpdate:
           <label className="mb-2 block text-d-body font-medium text-ink-700">Message</label>
           <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} placeholder="Write a message for the community..." className="input-field resize-none" />
         </div>
-        {message && <p className="rounded-lg bg-lavender-50 px-4 py-3 text-d-body text-lavender-700">{message}</p>}
+        {message && <p className="rounded-lg bg-primary-50 px-4 py-3 text-d-body text-primary-700">{message}</p>}
         <button type="submit" disabled={busy || !title.trim() || !body.trim()} className="btn-primary">
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
           Publish post
@@ -1071,7 +1071,7 @@ function EmptyState({
 }) {
   return (
     <div className="card flex flex-col items-center gap-3 p-8 text-center sm:p-12">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-lavender-100 text-lavender-600">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600">
         <Icon className="h-5 w-5" strokeWidth={1.5} />
       </span>
       <h3 className="font-display text-d-title font-semibold text-ink-800">{title}</h3>

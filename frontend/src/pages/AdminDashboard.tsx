@@ -56,7 +56,7 @@ function RecentActivityItem({ icon, title, description, time, status, statusColo
 }) {
   return (
     <div className="flex items-start gap-4 p-4 bg-parchment-50/50 backdrop-blur-sm rounded-xl border border-parchment-100 hover:border-parchment-200 transition-colors">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-lavender-50 text-lavender-600">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600">
         {icon}
       </div>
       <div className="flex-1 min-w-0">
@@ -145,7 +145,7 @@ export default function AdminDashboard() {
   if (authLoading || loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center bg-parchment-50">
-        <Loader2 className="h-8 w-8 animate-spin text-lavender-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
       </div>
     );
   }
@@ -202,8 +202,8 @@ export default function AdminDashboard() {
           icon={<Users className="h-6 w-6" strokeWidth={1.5} />}
           label={t('admin.totalUsers') || 'Total Users'}
           value={stats?.userCount || 0}
-          color="bg-lavender-100 text-lavender-600"
-          bgColor="border-lavender-100"
+          color="bg-primary-100 text-primary-600"
+          bgColor="border-primary-100"
         />
         <StatCard
           icon={<Heart className="h-6 w-6" strokeWidth={1.5} />}
@@ -235,7 +235,7 @@ export default function AdminDashboard() {
         <div className="lg:col-span-2 space-y-6">
           <div className="card p-6">
             <h2 className="font-display text-lg font-semibold text-ink-800 mb-4 flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-lavender-600" strokeWidth={1.5} />
+              <MessageSquare className="h-5 w-5 text-primary-600" strokeWidth={1.5} />
               {t('admin.prayerRequestsBreakdown') || 'Prayer Requests Breakdown'}
             </h2>
             <div className="space-y-3">
@@ -317,7 +317,7 @@ export default function AdminDashboard() {
 
           <div className="card p-6">
             <h2 className="font-display text-lg font-semibold text-ink-800 mb-4 flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-lavender-600" strokeWidth={1.5} />
+              <Sparkles className="h-5 w-5 text-primary-600" strokeWidth={1.5} />
               {t('admin.postsCount') || 'Priestess Posts'}
             </h2>
             <p className="font-display text-4xl font-bold text-ink-800">{totalPosts}</p>
@@ -330,7 +330,7 @@ export default function AdminDashboard() {
         <div className="lg:col-span-2">
           <div className="card p-6">
             <h2 className="font-display text-lg font-semibold text-ink-800 mb-4 flex items-center gap-2">
-              <Clock className="h-5 w-5 text-lavender-600" strokeWidth={1.5} />
+              <Clock className="h-5 w-5 text-primary-600" strokeWidth={1.5} />
               {t('admin.recentActivity') || 'Recent Activity'}
             </h2>
             <div className="space-y-3 max-h-96 overflow-y-auto">
@@ -390,7 +390,7 @@ export default function AdminDashboard() {
             <div className="space-y-4">
               <div className="flex items-center justify-between p-3 bg-parchment-100 rounded-xl border border-parchment-200">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-lavender-100 text-lavender-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-100 text-primary-600">
                     <Users className="h-4 w-4" strokeWidth={1.5} />
                   </div>
                   <span className="font-medium text-ink-700">{t('admin.totalUsers') || 'Total Users'}</span>
@@ -435,7 +435,7 @@ export default function AdminDashboard() {
               </div>
               <div className="flex items-center justify-between p-3 bg-parchment-100 rounded-xl border border-parchment-200">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-lavender-100 text-lavender-600">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-100 text-primary-600">
                     <Sparkles className="h-4 w-4" strokeWidth={1.5} />
                   </div>
                   <span className="font-medium text-ink-700">{t('admin.totalPosts') || 'Total Posts'}</span>
