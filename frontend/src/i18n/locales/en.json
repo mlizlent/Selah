@@ -38,7 +38,23 @@
     "myRequests": "My Requests",
     "adminDashboard": "Dashboard",
     "signIn": "Sign in",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "logInSignUp": "Log in / Sign up"
+  },
+  "account": {
+    "ariaLabel": "Account menu",
+    "myJournal": "My Journal",
+    "myRequests": "My Requests",
+    "settings": "Settings",
+    "help": "Help",
+    "signOut": "Log out",
+    "signOutHint": "Signs you out"
+  },
+  "tabs": {
+    "ariaLabel": "Section tabs"
+  },
+  "placeholder": {
+    "comingSoon": "Coming soon"
   },
   "footer": {
     "tagline": "A pause for the soul. Selah is a place to be heard, prayed for, and gently pointed toward something steadying.",
@@ -204,6 +220,81 @@
     "reportNote": "Additional note (optional)",
     "reportNotePlaceholder": "Any additional context...",
     "reportSubmit": "Submit Report"
+  },
+  "prayer": {
+    "badge": "Prayer Request",
+    "title": "Prayer Request",
+    "tabShare": "Share",
+    "tabMine": "My Requests",
+    "tabWall": "Prayer Wall"
+  },
+  "settings": {
+    "title": "Settings",
+    "comingSoon": "Settings coming soon."
+  },
+  "help": {
+    "title": "Need Help Now?",
+    "comingSoon": "Help coming soon.",
+    "intro": "You are not alone. Help is available. If you are in immediate danger, please call emergency services right away.",
+    "loadError": "Unable to load resources right now. Please try again later.",
+    "tryAgain": "Try again",
+    "emergencyTitle": "Immediate danger",
+    "emergencyBody": "If you are in immediate danger, call emergency services (999 or 112 in Kenya) right away.",
+    "disclaimerTitle": "Important",
+    "disclaimerBody": "This information is for reference only. We cannot guarantee the availability or accuracy of these resources. If you are in immediate danger, please contact emergency services directly.",
+    "noResources": "No resources found for this region.",
+    "verified": "Verified",
+    "pendingVerification": "Pending Verification",
+    "footerMessage": "You matter. Your life matters. There are people who want to listen and help.",
+    "footerSubtitle": "Please reach out to one of the resources above, or talk to someone you trust."
+  },
+  "settings": {
+    "badge": "Account",
+    "title": "Settings",
+    "subtitle": "Manage your account, preferences, and data.",
+    "saved": "Saved.",
+    "loadError": "Unable to load settings. Please try again.",
+    "saveError": "Unable to save settings.",
+    "deleteError": "Unable to delete account.",
+    "active": "Active",
+    "account": "Account",
+    "displayName": "Display name",
+    "displayNamePlaceholder": "Your display name",
+    "email": "Email",
+    "emailReadOnly": "Email cannot be changed here.",
+    "changePassword": "Change password",
+    "changePasswordDesc": "Contact an administrator to reset your password.",
+    "bibleVersion": "Bible version",
+    "bibleVersionDesc": "Scripture is shown in your chosen translation across Selah.",
+    "notifications": "Notifications",
+    "masterNotifications": "Notifications",
+    "masterNotificationsDesc": "Turn everything off at once.",
+    "notificationsOff": "All notifications are off.",
+    "dailyDevotion": "Daily devotion",
+    "dailyDevotionDesc": "A short devotional each morning.",
+    "dailyTime": "Time",
+    "dailyTimeZone": "Default: Africa/Nairobi",
+    "planReminders": "Plan reminders",
+    "planRemindersDesc": "Reminders for your reading plans.",
+    "followUpCheckins": "Follow-up check-ins",
+    "followUpCheckinsDesc": "Gentle check-ins on your prayer requests.",
+    "emailDesc": "Email notifications (sent now).",
+    "enabled": "Enabled",
+    "webPush": "Web push",
+    "webPushDesc": "Coming soon.",
+    "privacy": "Privacy & data",
+    "defaultVisibility": "Default posting visibility",
+    "anonymous": "Anonymous",
+    "anonymousDesc": "No name attached to posts.",
+    "named": "With my name",
+    "namedDesc": "Display name shown on posts.",
+    "exportData": "Export my data",
+    "deleteAccount": "Delete my account and all my data",
+    "deleteAccountConfirmTitle": "Delete your account?",
+    "deleteAccountConfirmMsg": "This will permanently delete your account and all your data. This action cannot be undone.",
+    "deleteAccountConfirm": "Delete everything",
+    "typeConfirm": "Type \"DELETE\" to confirm:",
+    "typeDelete": "Type DELETE to confirm."
   },
   "myRequests": {
     "badge": "Your journey",

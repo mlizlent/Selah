@@ -20,7 +20,11 @@ export default function Footer() {
             {t('footer.disclaimer')}
           </p>
           <a
-            href="/crisis-resources"
+            href="/help"
+            onClick={(e) => {
+              e.preventDefault();
+              window.location.assign('/help');
+            }}
             className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-100 text-red-700 font-medium transition-colors hover:bg-red-200 hover:underline"
           >
             <AlertCircle className="h-4 w-4" />

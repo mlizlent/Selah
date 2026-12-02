@@ -1,51 +1,64 @@
 import { Menu, X, LogOut, Languages, Heart, User } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import AccountModal from '@/components/AccountModal';
+import AccountMenu from '@/components/AccountMenu';
 
-export type Page = 'home' | 'request' | 'companion' | 'testimonies' | 'whats popping' | 'priestess' | 'bible' | 'login' | 'admin dashboard';
-
-interface NavProps {
-  page: Page;
-  onNavigate: (p: Page) => void;
-  user: { email?: string } | null;
-  username: string | null;
-  isAdmin: boolean;
-  onAccountClick: () => void;
-  onSignOut: () => void;
-}
-
-const LINKS: { id: Exclude<Page, 'login'>; labelKey: string }[] = [
-  { id: 'home', labelKey: 'nav.home' },
-  { id: 'request', labelKey: 'nav.request' },
-  { id: 'companion', labelKey: 'nav.companion' },
-  { id: 'testimonies', labelKey: 'nav.testimonies' },
-  { id: 'whats popping', labelKey: 'nav.whatsPopping' },
-  { id: 'bible', labelKey: 'nav.bible' },
+const LINKS: { id: string; labelKey: string; path: string }[] = [
+  { id: 'home', labelKey: 'nav.home', path: '/' },
+  { id: 'request', labelKey: 'nav.request', path: '/prayer' },
+  { id: 'companion', labelKey: 'nav.companion', path: '/nia' },
+  { id: 'testimonies', labelKey: 'nav.testimonies', path: '/testimonies' },
+  { id: 'whats popping', labelKey: 'nav.whatsPopping', path: '/popping' },
 ];
 
-export default function Nav({ page, onNavigate, user, username, isAdmin, onAccountClick, onSignOut }: NavProps) {
+interface NavProps {
+  user: { email?: string } | null;
+  onOpenAccount: () => void;
+}
+
+export default function Nav({ user, onOpenAccount }: NavProps) {
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
   const { t, i18n } = useTranslation();
+  const { signOut, username } = useAuth();
   const currentLang = i18n.resolvedLanguage || i18n.language || 'en';
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const firstLinkRef = useRef<HTMLButtonElement>(null);
+
   const toggleLanguage = () => {
     void i18n.changeLanguage(currentLang.startsWith('sw') ? 'en' : 'sw');
+    setOpen(false);
   };
 
-  const go = (p: Page) => {
-    onNavigate(p);
+  const go = (path: string) => {
+    navigate(path);
     setOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      setOpen(false);
-    }
+  const handleDrawerKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') setOpen(false);
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    firstLinkRef.current?.focus();
+  }, [open]);
+
+  const activePath = (path: string) => {
+    if (path === '/') return location.pathname === '/';
+    return location.pathname.startsWith(path);
   };
 
   return (
     <>
-      {/* Toggle button - fixed top-left */}
+      {/* Drawer toggle - fixed top-left */}
       <button
         onClick={() => setOpen((o) => !o)}
         className="fixed top-4 left-4 z-50 rounded-lg border border-parchment-200 bg-parchment-50/95 p-2.5 text-ink-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-primary-50 hover:text-primary-700"
@@ -59,12 +72,52 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
       {/* Language toggle - fixed top-right */}
       <button
         onClick={toggleLanguage}
-        className="fixed top-4 right-4 z-50 inline-flex items-center gap-2 rounded-lg border border-parchment-200 bg-parchment-50/95 px-3 py-2 text-d-label font-medium text-ink-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-primary-50 hover:text-primary-700"
+        className="fixed top-4 right-20 z-50 inline-flex items-center gap-2 rounded-lg border border-parchment-200 bg-parchment-50/95 px-3 py-2 text-d-label font-medium text-ink-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-primary-50 hover:text-primary-700"
         aria-label={currentLang.startsWith('sw') ? t('language.toggleToEn') : t('language.toggleToSw')}
       >
         <Languages className="h-4 w-4" />
         {currentLang.startsWith('sw') ? 'EN' : 'SW'}
       </button>
+
+      {/* Account area - fixed top-right */}
+      {user ? (
+        <>
+          <button
+            onClick={() => setMenuOpen((m) => !m)}
+            className="fixed top-4 right-4 z-60 relative flex h-10 w-10 items-center justify-center rounded-full border border-parchment-200 bg-parchment-50/95 p-2 text-ink-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-primary-50 hover:text-primary-700"
+            aria-label={t('account.ariaLabel')}
+            aria-expanded={menuOpen}
+            aria-haspopup="menu"
+            aria-controls="account-menu"
+          >
+            <User className="h-5 w-5" />
+          </button>
+          <AccountMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+        </>
+      ) : (
+        <button
+          onClick={() => {
+            onOpenAccount();
+            setOpen(false);
+          }}
+          className="fixed top-4 right-4 z-50 text-d-label font-medium text-primary-600 underline underline-offset-4 transition-colors hover:text-primary-700"
+        >
+          {t('nav.logInSignUp')}
+        </button>
+      )}
+
+      {/* Visible-on-mobile help link - one tap, no menu */}
+      <a
+        href="/help"
+        onClick={(e) => {
+          e.preventDefault();
+          navigate('/help');
+          setOpen(false);
+        }}
+        className="fixed top-14 right-4 z-50 md:hidden text-d-label font-medium text-primary-600 underline underline-offset-4 transition-colors hover:text-primary-700"
+      >
+        {t('footer.needHelp')}
+      </a>
 
       {/* Overlay backdrop */}
       {open && (
@@ -78,11 +131,12 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
       {/* Sidebar drawer */}
       <aside
         id="sidebar-drawer"
+        ref={drawerRef}
         role="dialog"
         aria-modal={open}
         aria-label={t('nav.ariaLabel')}
         tabIndex={-1}
-        onKeyDown={handleKeyDown}
+        onKeyDown={handleDrawerKeyDown}
         className={`fixed inset-y-0 left-0 z-50 w-72 border-r border-parchment-200 bg-parchment-50 shadow-xl transition-transform duration-300 ease-in-out ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
@@ -99,9 +153,10 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
             {LINKS.map((link) => (
               <button
                 key={link.id}
-                onClick={() => go(link.id)}
+                ref={link.id === LINKS[0].id ? firstLinkRef : undefined}
+                onClick={() => go(link.path)}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-d-body font-medium transition-all ${
-                  page === link.id
+                  activePath(link.path)
                     ? 'bg-primary-100 text-primary-700 shadow-primary-active'
                     : 'text-ink-700 hover:bg-primary-50/70 hover:text-primary-700'
                 }`}
@@ -109,30 +164,6 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
                 {t(link.labelKey)}
               </button>
             ))}
-            {isAdmin && (
-              <button
-                onClick={() => go('priestess')}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-d-body font-medium transition-all ${
-                  page === 'priestess'
-                    ? 'bg-primary-100 text-primary-700 shadow-primary-active'
-                    : 'text-ink-700 hover:bg-primary-50/70 hover:text-primary-700'
-                }`}
-              >
-                {t('nav.priestess')}
-              </button>
-            )}
-            {isAdmin && (
-              <button
-                onClick={() => go('admin dashboard')}
-                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-d-body font-medium transition-all ${
-                  page === 'admin dashboard'
-                    ? 'bg-primary-100 text-primary-700 shadow-primary-active'
-                    : 'text-ink-700 hover:bg-primary-50/70 hover:text-primary-700'
-                }`}
-              >
-                {t('nav.adminDashboard')}
-              </button>
-            )}
           </nav>
 
           <div className="border-t border-parchment-200 p-4">
@@ -148,7 +179,7 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
                 <p className="truncate text-d-label text-ink-500">{username || user.email}</p>
                 <button
                   onClick={() => {
-                    onSignOut();
+                    void signOut();
                     setOpen(false);
                   }}
                   className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-d-label font-medium text-red-600 transition-colors hover:bg-red-50"
@@ -160,7 +191,7 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
             ) : (
               <button
                 onClick={() => {
-                  onAccountClick();
+                  onOpenAccount();
                   setOpen(false);
                 }}
                 className="btn-primary w-full"
@@ -172,6 +203,8 @@ export default function Nav({ page, onNavigate, user, username, isAdmin, onAccou
           </div>
         </div>
       </aside>
+
+      <AccountModal open={showAccount} onClose={() => setShowAccount(false)} />
     </>
   );
 }

@@ -3,6 +3,7 @@ import { Mail, Lock, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 interface LoginProps {
   onDone?: () => void;
@@ -16,6 +17,10 @@ export default function Login({ onDone }: LoginProps = {}) {
   const [resetSent, setResetSent] = useState(false);
   const { user, loading, signIn } = useAuth();
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const from = (location.state as { from?: string })?.from;
 
   useEffect(() => {
     if (!loading && user && onDone) onDone();
@@ -34,7 +39,11 @@ export default function Login({ onDone }: LoginProps = {}) {
       setError(error.message);
       return;
     }
-    if (onDone) onDone();
+    if (onDone) {
+      onDone();
+    } else {
+      navigate(from || '/', { replace: true });
+    }
   };
 
   const handleForgotPassword = async () => {

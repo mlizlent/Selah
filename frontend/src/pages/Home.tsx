@@ -10,23 +10,20 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { Page } from '@/components/Nav';
-
-interface HomeProps {
-  onNavigate: (p: Page) => void;
-}
+import { useNavigate } from 'react-router-dom';
 
 const HERO_IMG =
   'https://cdn.tuko.co.ke/images/1200x675/0fgjhs6nr7e7ua565.jpeg?v=1';
 
-const FEATURES = [
-  { icon: MessageCircleHeart, key: 'companion', page: 'companion' as Page },
-  { icon: HandHeart, key: 'prayer', page: 'request' as Page },
-  { icon: BookOpen, key: 'testimonies', page: 'testimonies' as Page },
-  { icon: BookOpen, key: 'bible', page: 'bible' as Page },
+const FEATURES: { icon: React.ElementType; key: string; path: string }[] = [
+  { icon: MessageCircleHeart, key: 'companion', path: '/nia' },
+  { icon: HandHeart, key: 'prayer', path: '/prayer' },
+  { icon: BookOpen, key: 'testimonies', path: '/testimonies' },
+  { icon: BookOpen, key: 'bible', path: '/bible' },
 ];
 
-export default function Home({ onNavigate }: HomeProps) {
+export default function Home() {
+  const navigate = useNavigate();
   const [mounted, setMounted] = useState(false);
   const { t } = useTranslation();
   useEffect(() => setMounted(true), []);
@@ -65,12 +62,12 @@ export default function Home({ onNavigate }: HomeProps) {
             {t('home.subtitle')}
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <button onClick={() => onNavigate('companion')} className="btn-primary group">
+            <button onClick={() => navigate('/nia')} className="btn-primary group">
               <Sparkles className="h-4 w-4" />
               {t('home.talkCta')}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </button>
-            <button onClick={() => onNavigate('request')} className="btn-ghost border-white/30 bg-white/10 text-white hover:bg-white/20">
+            <button onClick={() => navigate('/prayer')} className="btn-ghost border-white/30 bg-white/10 text-white hover:bg-white/20">
               <Heart className="h-4 w-4" strokeWidth={1.5} />
               {t('home.requestCta')}
             </button>
@@ -99,7 +96,7 @@ export default function Home({ onNavigate }: HomeProps) {
               <h3 className="font-display text-d-title font-semibold text-ink-800">{t(`home.features.${f.key}.title`)}</h3>
               <p className="mt-3 flex-1 text-d-body leading-relaxed text-ink-500">{t(`home.features.${f.key}.desc`)}</p>
               <button
-                onClick={() => onNavigate(f.page)}
+                onClick={() => navigate(f.path)}
                 className="mt-6 inline-flex items-center gap-1.5 text-d-body font-medium text-primary-600 transition-colors hover:text-primary-700"
               >
                 {t(`home.features.${f.key}.cta`)}

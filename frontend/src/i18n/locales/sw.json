@@ -38,7 +38,23 @@
     "myRequests": "Maombi Yangu",
     "adminDashboard": "Dashibodi",
     "signIn": "Ingia",
-    "signOut": "Toka"
+    "signOut": "Toka",
+    "logInSignUp": "Ingia / Jisajili"
+  },
+  "account": {
+    "ariaLabel": "Menyu ya akaunti",
+    "myJournal": "Diaari Yangu",
+    "myRequests": "Maombi Yangu",
+    "settings": "Mipangilio",
+    "help": "Msaada",
+    "signOut": "Toka",
+    "signOutHint": "Inakufunga ngono"
+  },
+  "tabs": {
+    "ariaLabel": "Vifungo vake sehemu"
+  },
+  "placeholder": {
+    "comingSoon": "Inapofika"
   },
   "footer": {
     "tagline": "Pumziko la roho. Selah ni mahali pa kusikilizwa, kuombewa, na kuelekezwa kwa upole kwenye jambo thabiti.",
@@ -204,6 +220,81 @@
     "reportNote": "Kumbusho ziada (hiari)",
     "reportNotePlaceholder": "Maelezo yoyote ya ziada...",
     "reportSubmit": "Wasilisha Ripoti"
+  },
+  "prayer": {
+    "badge": "Ombi la Maombi",
+    "title": "Ombi la Maombi",
+    "tabShare": "Tambua",
+    "tabMine": "Maombi Yangu",
+    "tabWall": "Sera ya Maombi"
+  },
+  "settings": {
+    "title": "Mipangilio",
+    "comingSoon": "Mipangilio itafika hivi karibuni."
+  },
+  "help": {
+    "title": "Unahitaji Msaada Sasa?",
+    "comingSoon": "Msaada itafika hivi karibuni.",
+    "intro": "Hujaoneani. Msaada ipo. Ikiwa unahatari ya moja, piga simu ya dharura moja kwa moja.",
+    "loadError": "Hajaweza kupakia rasilimali sasa. Tafadhali jaribu tena baadaye.",
+    "tryAgain": "Jaribu tena",
+    "emergencyTitle": "Hatari ya moja",
+    "emergencyBody": "Ikiwa unahatari ya moja, piga simu ya dharura (999 au 112 Kenya) moja kwa moja.",
+    "disclaimerTitle": "Muhimu",
+    "disclaimerBody": "Habari hizi ni kwa mujibu wa rujua tu. Hatugewezi kutegemea upatikanaji au usahihi wa rasilimali hizi. Ikiwa unahatari ya moja, tafadhali wasiliana na dharura moja kwa moja.",
+    "noResources": "Hakuna rasilimali zilizopatikana kwa eneo hili.",
+    "verified": "Imethibitishwa",
+    "pendingVerification": "Inapendwa Uthibitishaji",
+    "footerMessage": "Wewe ni muhimu. Maisha yako ni muhimu. Watu wengi wataka kusikiliza na kuwasaidia.",
+    "footerSubtitle": "Tafadhali wasiliana na mmoja wa rasilimali hapa juu, au na mtu unamtiaamu."
+  },
+  "settings": {
+    "badge": "Akaunti",
+    "title": "Mipangilio",
+    "subtitle": "Bainisha akaunti yako, maelekezo, na data.",
+    "saved": "Imehifadhiwa.",
+    "loadError": "Hajaweza kupakia mipangilio. Tafadhali jaribu tena.",
+    "saveError": "Hajaweza kuweka mipangilio.",
+    "deleteError": "Hajaweza kufuta akaunti.",
+    "active": "Ingawa",
+    "account": "Akaunti",
+    "displayName": "Jina la pengine",
+    "displayNamePlaceholder": "Jina la pengine lako",
+    "email": "Barua pepe",
+    "emailReadOnly": "Barua pepe hailagwi kubadilika hapa.",
+    "changePassword": "Badilisha nenosiri",
+    "changePasswordDesc": "Wasiliana na msimamizi kuwasilisha nenosiri mpya.",
+    "bibleVersion": "Tafsiri ya Biblia",
+    "bibleVersionDesc": "Maandiko yanaonyeshwa katika tafsiri yako aliyechagua juu ya Selah.",
+    "notifications": "Taarifa",
+    "masterNotifications": "Taarifa",
+    "masterNotificationsDesc": "Futa zote kisha.",
+    "notificationsOff": "Taarifa zote zimefungwa.",
+    "dailyDevotion": "Maombi ya kila siku",
+    "dailyDevotionDesc": "Maombi kidogo kila asubuhi.",
+    "dailyTime": "Muda",
+    "dailyTimeZone": "Default: Africa/Nairobi",
+    "planReminders": "Kumbusho za mipango",
+    "planRemindersDesc": "Kumbusho za mipango yako ya kusoma.",
+    "followUpCheckins": "Kumbusho za maombi",
+    "followUpCheckinsDesc": "Kumbusho ya upole za maombi yako.",
+    "emailDesc": "Taarifa za barua pepe (tumeletwa sasa).",
+    "enabled": "Imeingizwa",
+    "webPush": "Web push",
+    "webPushDesc": "Itakuja haraka.",
+    "privacy": "Faraji na data",
+    "defaultVisibility": "Uwezekano wa kuonyesha kwa msingi",
+    "anonymous": "Binafsi",
+    "anonymousDesc": "Hakina jina kwenye posta.",
+    "named": "Na jina langu",
+    "namedDesc": "Jina la pengine linaonyeshwa kwenye posta.",
+    "exportData": "Panya data yangu",
+    "deleteAccount": "Futa akaunti yangu na data yote yangu",
+    "deleteAccountConfirmTitle": "Futa akaunti yako?",
+    "deleteAccountConfirmMsg": "Hii itafuta kabisa akaunti yako na data yote. Hatua hii hawezi kurejeshwa.",
+    "deleteAccountConfirm": "Futa yote",
+    "typeConfirm": "Type \"DELETE\" uthibitisheni:",
+    "typeDelete": "Type DELETE uthibitisheni."
   },
   "myRequests": {
     "badge": "Safari yako",
