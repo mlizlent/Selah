@@ -1,24 +1,14 @@
 import { useState, useEffect } from 'react';
-import {
-  Send,
-  CheckCircle2,
-  Loader2,
-  Clock,
-  HandHeart,
-  AlertCircle,
-  CalendarHeart,
-  Mail,
-} from 'lucide-react';
 import { PRAYER_CATEGORIES } from '@/lib/supabase';
 import type { PrayerCategory, PrayerRequest } from '@/lib/supabase';
 import { detectCrisis, CRISIS_RESOURCES } from '@/lib/crisis';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
 
-const STATUS_META: Record<string, { label: string; icon: typeof Clock; color: string; bg: string }> = {
-  pending: { label: 'Pending', icon: Clock, color: 'text-ink-500', bg: 'bg-parchment-100' },
-  praying: { label: 'Praying', icon: HandHeart, color: 'text-gold-600', bg: 'bg-gold-500/10' },
-  prayed: { label: 'Prayed', icon: CheckCircle2, color: 'text-primary-600', bg: 'bg-primary-50' },
+const STATUS_META: Record<string, { label: string; color: string; bg: string }> = {
+  pending: { label: 'Pending', color: 'text-ink-500', bg: 'bg-parchment-100' },
+  praying: { label: 'Praying', color: 'text-gold-600', bg: 'bg-gold-500/10' },
+  prayed: { label: 'Prayed', color: 'text-primary-600', bg: 'bg-primary-50' },
 };
 
 export default function PrayerRequestPage() {
@@ -139,9 +129,6 @@ export default function PrayerRequestPage() {
     return (
       <div className="mx-auto max-w-2xl px-6 pt-8 pb-24">
         <div className="card animate-fade-up p-6 text-center sm:p-10">
-          <span className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary-100 text-primary-600">
-            <CheckCircle2 className="h-8 w-8" strokeWidth={1.5} />
-          </span>
           <h2 className="font-display text-d-headline sm:text-d-headline font-medium text-ink-800">Your request was received</h2>
           <p className="mt-4 text-ink-500">
             A spiritual leader will pray over what you shared. Your request status will update below.
@@ -167,12 +154,11 @@ export default function PrayerRequestPage() {
               return (
                 <div key={req.id} className="card p-5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`inline-flex items-center gap-1.5 rounded-full ${meta.bg} px-2.5 py-1 text-d-label font-medium ${meta.color}`}>
-                      <meta.icon className="h-3 w-3" strokeWidth={2} />
+                    <span className={`inline-flex items-center rounded-full ${meta.bg} px-2.5 py-1 text-d-label font-medium ${meta.color}`}>
                       {meta.label}
                     </span>
                     <span className="rounded-full bg-parchment-100 px-2.5 py-1 text-d-label text-ink-600">{req.category}</span>
-                    {loadingStatus && <Loader2 className="h-3 w-3 animate-spin text-ink-400" />}
+                    {loadingStatus && <span className="text-d-label text-ink-400">Updating...</span>}
                   </div>
                   <p className="mt-3 text-d-body leading-relaxed text-ink-700">{req.body}</p>
                   {req.prayed_note && (
@@ -208,8 +194,7 @@ export default function PrayerRequestPage() {
 
       {crisis.isCrisis && (
         <div className="mb-6 rounded-xl border border-red-300 bg-red-50 p-6">
-          <div className="flex items-center gap-2 text-red-700">
-            <AlertCircle className="h-5 w-5" />
+          <div className="text-red-700">
             <h3 className="font-semibold">Please read this first</h3>
           </div>
           <p className="mt-2 text-d-body text-red-700">
@@ -319,26 +304,13 @@ export default function PrayerRequestPage() {
         )}
 
         <button type="submit" disabled={submitting || !body.trim()} className="btn-primary w-full">
-          {submitting ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Sending...
-            </>
-          ) : (
-            <>
-              <Send className="h-4 w-4" />
-              Send my request
-            </>
-          )}
+          {submitting ? 'Sending...' : 'Send my request'}
         </button>
       </form>
 
       {apptSubmitted && (
         <div className="mx-auto max-w-2xl px-6 pt-8 pb-24">
           <div className="card animate-fade-up p-6 text-center sm:p-10">
-            <span className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary-100 text-primary-600">
-              <CheckCircle2 className="h-8 w-8" strokeWidth={1.5} />
-            </span>
             <h2 className="font-display text-d-headline sm:text-d-headline font-medium text-ink-800">Appointment requested</h2>
             <p className="mt-4 text-ink-500">The Clergy will reach out to schedule a time with you.</p>
             <button
@@ -374,17 +346,14 @@ export default function PrayerRequestPage() {
 
             <div>
               <label className="mb-2 block text-d-body font-medium text-ink-700">How can the Clergy reach you? <span className="text-red-500">*</span></label>
-              <div className="relative">
-                <Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-                <input
-                  type="text"
-                  value={apptContact}
-                  onChange={(e) => setApptContact(e.target.value)}
-                  placeholder="Phone or email"
-                  className="input-field pl-11"
-                  required
-                />
-              </div>
+              <input
+                type="text"
+                value={apptContact}
+                onChange={(e) => setApptContact(e.target.value)}
+                placeholder="Phone or email"
+                className="input-field"
+                required
+              />
             </div>
 
             <div>
@@ -404,17 +373,7 @@ export default function PrayerRequestPage() {
             )}
 
             <button type="submit" disabled={apptSubmitting || !apptName.trim() || !apptContact.trim() || !apptReason.trim()} className="btn-primary w-full">
-              {apptSubmitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Sending...
-                </>
-              ) : (
-                <>
-                  <CalendarHeart className="h-4 w-4" />
-                  Request appointment
-                </>
-              )}
+              {apptSubmitting ? 'Sending...' : 'Request appointment'}
             </button>
           </form>
         </div>
@@ -428,12 +387,11 @@ export default function PrayerRequestPage() {
               return (
                 <div key={req.id} className="card p-5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`inline-flex items-center gap-1.5 rounded-full ${meta.bg} px-2.5 py-1 text-d-label font-medium ${meta.color}`}>
-                      <meta.icon className="h-3 w-3" strokeWidth={2} />
+                    <span className={`inline-flex items-center rounded-full ${meta.bg} px-2.5 py-1 text-d-label font-medium ${meta.color}`}>
                       {meta.label}
                     </span>
                     <span className="rounded-full bg-parchment-100 px-2.5 py-1 text-d-label text-ink-600">{req.category}</span>
-                    {loadingStatus && <Loader2 className="h-3 w-3 animate-spin text-ink-400" />}
+                    {loadingStatus && <span className="text-d-label text-ink-400">Updating...</span>}
                   </div>
                   <p className="mt-3 text-d-body leading-relaxed text-ink-700">{req.body}</p>
                   {req.prayed_note && (

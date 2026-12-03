@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Mail, Lock, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/lib/api';
@@ -65,7 +64,7 @@ export default function Login({ onDone }: LoginProps = {}) {
   if (loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary-500" />
+        <p className="text-d-body text-ink-500">{t('common.loading')}</p>
       </div>
     );
   }
@@ -81,50 +80,42 @@ export default function Login({ onDone }: LoginProps = {}) {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="mb-2 block text-d-body font-medium text-ink-700">{t('auth.email')}</label>
-            <div className="relative">
-              <Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={t('auth.emailPlaceholder')}
-                className="input-field pl-11"
-                required
-              />
-            </div>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={t('auth.emailPlaceholder')}
+              className="input-field"
+              required
+            />
           </div>
 
           <div>
             <label className="mb-2 block text-d-body font-medium text-ink-700">{t('auth.password')}</label>
-            <div className="relative">
-              <Lock className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={t('auth.passwordPlaceholderPage')}
-                className="input-field pl-11"
-                required
-              />
-            </div>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={t('auth.passwordPlaceholderPage')}
+              className="input-field"
+              required
+            />
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 rounded-lg bg-red-50 px-4 py-3 text-d-body text-red-700">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
+            <div className="rounded-lg bg-red-50 px-4 py-3 text-d-body text-red-700">
+              {error}
             </div>
           )}
 
           {resetSent && (
-            <div className="flex items-start gap-2 rounded-lg bg-primary-50 px-4 py-3 text-d-body text-primary-700">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{t('auth.resetSent')}</span>
+            <div className="rounded-lg bg-primary-50 px-4 py-3 text-d-body text-primary-700">
+              {t('auth.resetSent')}
             </div>
           )}
 
           <button type="submit" disabled={submitting} className="btn-primary w-full">
-            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : t('auth.signIn')}
+            {submitting ? t('common.loading') : t('auth.signIn')}
           </button>
 
           {!resetSent && (

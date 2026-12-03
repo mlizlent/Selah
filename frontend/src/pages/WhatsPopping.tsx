@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { ClergyPost } from '@/lib/supabase';
 import { PostCardSkeleton } from '@/components/Skeletons';
 import { api } from '@/lib/api';
@@ -24,6 +24,7 @@ function timeAgo(dateString: string): string {
 }
 
 export default function WhatsPopping() {
+  const { t } = useTranslation();
   const [posts, setPosts] = useState<ClergyPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [activePost, setActivePost] = useState<ClergyPost | null>(null);
@@ -89,9 +90,9 @@ export default function WhatsPopping() {
               <h2 className="font-display text-d-title font-semibold text-ink-800">{activePost.title}</h2>
               <button
                 onClick={() => setActivePost(null)}
-                className="rounded-full p-2 text-ink-500 transition-colors hover:bg-parchment-100 hover:text-ink-800"
+                className="rounded-full px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:bg-parchment-100 hover:text-ink-800"
               >
-                <X className="h-5 w-5" />
+                {t('common.close')}
               </button>
             </div>
             <div className="px-6 py-6">

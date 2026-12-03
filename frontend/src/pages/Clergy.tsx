@@ -1,27 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import {
-  Clock,
-  HandHeart,
-  CheckCircle2,
-  Loader2,
-  Mail,
-  CalendarHeart,
-  BookOpen,
-  Check,
-  X,
-  RefreshCw,
-  Inbox,
-  Calendar,
-  Sparkles,
-  Megaphone,
-  Plus,
-  Pencil,
-  Trash2,
-  AlertTriangle,
-  Eye,
-  Shield,
-  type LucideIcon,
-} from 'lucide-react';
 import { PRAYER_CATEGORIES } from '@/lib/supabase';
 import type { PrayerRequest, Testimony, Appointment, PrayerStatus, PrayerCategory, ClergyPost } from '@/lib/supabase';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -94,18 +71,17 @@ export default function Clergy() {
           <p className="mt-1 text-d-body text-ink-500">Tend the queue. Pray. Respond. Approve.</p>
         </div>
         <button onClick={tab === 'moderation' ? loadModerationQueue : load} className="btn-ghost py-2.5">
-          <RefreshCw className={`h-4 w-4 ${loading || moderationLoading ? 'animate-spin' : ''}`} />
-          Refresh
+          {loading || moderationLoading ? 'Refreshing...' : 'Refresh'}
         </button>
       </div>
 
       {/* tabs */}
       <div className="mb-8 flex gap-1 rounded-full border border-parchment-200 bg-parchment-50/60 p-1">
-        <TabButton active={tab === 'prayer'} onClick={() => setTab('prayer')} icon={Inbox} label="Prayer Queue" badge={pendingCount} />
-        <TabButton active={tab === 'appointments'} onClick={() => setTab('appointments')} icon={CalendarHeart} label="Appointments" badge={pendingAppts} />
-        <TabButton active={tab === 'testimonies'} onClick={() => setTab('testimonies')} icon={BookOpen} label="Testimonies" badge={pendingTestimonies} />
-        <TabButton active={tab === 'moderation'} onClick={() => setTab('moderation')} icon={Shield} label="Moderation" badge={moderationCount} />
-        <TabButton active={tab === 'posts'} onClick={() => setTab('posts')} icon={Megaphone} label="Posts" badge={posts.length} />
+        <TabButton active={tab === 'prayer'} onClick={() => setTab('prayer')} label="Prayer Queue" badge={pendingCount} />
+        <TabButton active={tab === 'appointments'} onClick={() => setTab('appointments')} label="Appointments" badge={pendingAppts} />
+        <TabButton active={tab === 'testimonies'} onClick={() => setTab('testimonies')} label="Testimonies" badge={pendingTestimonies} />
+        <TabButton active={tab === 'moderation'} onClick={() => setTab('moderation')} label="Moderation" badge={moderationCount} />
+        <TabButton active={tab === 'posts'} onClick={() => setTab('posts')} label="Posts" badge={posts.length} />
       </div>
 
       {loading && tab !== 'moderation' ? (
@@ -132,13 +108,11 @@ export default function Clergy() {
 function TabButton({
   active,
   onClick,
-  icon: Icon,
   label,
   badge,
 }: {
   active: boolean;
   onClick: () => void;
-  icon: LucideIcon;
   label: string;
   badge: number;
 }) {
@@ -149,7 +123,6 @@ function TabButton({
         active ? 'bg-primary-600 text-parchment-50 shadow-sm' : 'text-ink-500 hover:text-primary-600'
       }`}
     >
-      <Icon className="h-4 w-4" strokeWidth={1.5} />
       <span className="hidden sm:inline">{label}</span>
       <span className="sm:hidden">{label.split(' ')[0]}</span>
       {badge > 0 && (
@@ -163,10 +136,10 @@ function TabButton({
   );
 }
 
-const STATUS_META: Record<PrayerStatus, { label: string; icon: LucideIcon; color: string; bg: string }> = {
-  pending: { label: 'Pending', icon: Clock, color: 'text-ink-500', bg: 'bg-parchment-100' },
-  praying: { label: 'Praying', icon: HandHeart, color: 'text-gold-600', bg: 'bg-gold-500/10' },
-  prayed: { label: 'Prayed', icon: CheckCircle2, color: 'text-primary-600', bg: 'bg-primary-50' },
+const STATUS_META: Record<PrayerStatus, { label: string; color: string; bg: string }> = {
+  pending: { label: 'Pending', color: 'text-ink-500', bg: 'bg-parchment-100' },
+  praying: { label: 'Praying', color: 'text-gold-600', bg: 'bg-gold-500/10' },
+  prayed: { label: 'Prayed', color: 'text-primary-600', bg: 'bg-primary-50' },
 };
 
 const CAT_LABEL = (c: PrayerCategory) => PRAYER_CATEGORIES.find((x) => x.value === c)?.label ?? c;
@@ -202,7 +175,7 @@ function PrayerQueue({ requests, onUpdate }: { requests: PrayerRequest[]; onUpda
   };
 
   if (requests.length === 0) {
-    return <EmptyState icon={Inbox} title="The queue is quiet" desc="No prayer requests yet. When someone sends one, it will appear here." />;
+    return <EmptyState title="The queue is quiet" desc="No prayer requests yet. When someone sends one, it will appear here." />;
   }
 
   return (
@@ -214,7 +187,6 @@ function PrayerQueue({ requests, onUpdate }: { requests: PrayerRequest[]; onUpda
           disabled={clearBusy}
           className="btn-ghost py-2 text-d-label text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
         >
-          <Trash2 className="h-3.5 w-3.5" />
           Clear all
         </button>
       </div>
@@ -225,8 +197,7 @@ function PrayerQueue({ requests, onUpdate }: { requests: PrayerRequest[]; onUpda
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`inline-flex items-center gap-1.5 rounded-full ${meta.bg} px-2.5 py-1 text-d-label font-medium ${meta.color}`}>
-                    <meta.icon className="h-3 w-3" strokeWidth={2} />
+                  <span className={`inline-flex items-center rounded-full ${meta.bg} px-2.5 py-1 text-d-label font-medium ${meta.color}`}>
                     {meta.label}
                   </span>
                   <span className="rounded-full bg-parchment-100 px-2.5 py-1 text-d-label text-ink-600">{CAT_LABEL(r.category)}</span>
@@ -259,8 +230,7 @@ function PrayerQueue({ requests, onUpdate }: { requests: PrayerRequest[]; onUpda
                       disabled={busy === r.id}
                       className="btn-ghost py-2 text-d-label"
                     >
-                      {busy === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <HandHeart className="h-3.5 w-3.5" />}
-                      Mark as praying
+                      {busy === r.id ? 'Updating...' : 'Mark as praying'}
                     </button>
                   )}
                   <button
@@ -268,8 +238,7 @@ function PrayerQueue({ requests, onUpdate }: { requests: PrayerRequest[]; onUpda
                     disabled={busy === r.id}
                     className="btn-primary py-2 text-d-label"
                   >
-                    {busy === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                    Mark as prayed
+                    {busy === r.id ? 'Updating...' : 'Mark as prayed'}
                   </button>
                 </div>
               </div>
@@ -326,7 +295,7 @@ function AppointmentList({ appointments, onUpdate }: { appointments: Appointment
   };
 
   if (appointments.length === 0) {
-    return <EmptyState icon={Calendar} title="No appointment requests" desc="When someone asks to book time with you, it will appear here." />;
+    return <EmptyState title="No appointment requests" desc="When someone asks to book time with you, it will appear here." />;
   }
 
   const APPT_META: Record<string, { label: string; color: string; bg: string }> = {
@@ -344,7 +313,6 @@ function AppointmentList({ appointments, onUpdate }: { appointments: Appointment
           disabled={clearBusy}
           className="btn-ghost py-2 text-d-label text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
         >
-          <Trash2 className="h-3.5 w-3.5" />
           Clear all
         </button>
       </div>
@@ -361,21 +329,18 @@ function AppointmentList({ appointments, onUpdate }: { appointments: Appointment
               </span>
             </div>
             <p className="mt-3 text-d-body leading-relaxed text-ink-700">{a.reason}</p>
-            <div className="mt-3 flex items-center gap-2 rounded-lg bg-parchment-100 px-3 py-2 text-d-body text-ink-700">
-              <Mail className="h-4 w-4 text-primary-600" />
+            <div className="mt-3 rounded-lg bg-parchment-100 px-3 py-2 text-d-body text-ink-700">
               <span className="font-medium">{a.contact}</span>
             </div>
             {a.status !== 'completed' && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {a.status === 'pending' && (
                   <button onClick={() => updateStatus(a.id, 'scheduled')} disabled={busy === a.id} className="btn-ghost py-2 text-d-label">
-                    {busy === a.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CalendarHeart className="h-3.5 w-3.5" />}
-                    Mark scheduled
+                    {busy === a.id ? 'Updating...' : 'Mark scheduled'}
                   </button>
                 )}
                 <button onClick={() => updateStatus(a.id, 'completed')} disabled={busy === a.id} className="btn-primary py-2 text-d-label">
-                  {busy === a.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                  Mark completed
+                  {busy === a.id ? 'Updating...' : 'Mark completed'}
                 </button>
               </div>
             )}
@@ -454,7 +419,7 @@ function TestimonyReview({ testimonies, onUpdate }: { testimonies: Testimony[]; 
   };
 
   if (testimonies.length === 0) {
-    return <EmptyState icon={BookOpen} title="No testimonies yet" desc="When someone shares their story, it will appear here for review." />;
+    return <EmptyState title="No testimonies yet" desc="When someone shares their story, it will appear here for review." />;
   }
 
   const pending = testimonies.filter((t) => t.status === 'pending' || t.crisis_flagged);
@@ -466,8 +431,7 @@ function TestimonyReview({ testimonies, onUpdate }: { testimonies: Testimony[]; 
       {pending.length > 0 && (
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 font-display text-d-title font-semibold text-ink-800">
-              <Sparkles className="h-4 w-4 text-gold-500" />
+            <h3 className="font-display text-d-title font-semibold text-ink-800">
               Awaiting review ({pending.length})
             </h3>
             <button
@@ -475,7 +439,6 @@ function TestimonyReview({ testimonies, onUpdate }: { testimonies: Testimony[]; 
               disabled={clearBusy}
               className="btn-ghost py-2 text-d-label text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
             >
-              <Trash2 className="h-3.5 w-3.5" />
               Clear all
             </button>
           </div>
@@ -483,8 +446,7 @@ function TestimonyReview({ testimonies, onUpdate }: { testimonies: Testimony[]; 
             {pending.map((t) => (
               <div key={t.id} className={`card p-5 ${t.crisis_flagged ? 'border-red-400/40' : 'border-gold-400/40'}`}>
                 {t.crisis_flagged && (
-                  <div className="mb-3 flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-xl">
-                    <AlertTriangle className="h-5 w-5 text-red-600 flex-shrink-0" />
+                  <div className="mb-3 p-3 bg-red-50 border border-red-200 rounded-xl">
                     <span className="text-d-label font-medium text-red-800">Crisis Flagged — Priority Review</span>
                   </div>
                 )}
@@ -496,15 +458,12 @@ function TestimonyReview({ testimonies, onUpdate }: { testimonies: Testimony[]; 
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button onClick={() => approve(t.id)} disabled={busy === t.id} className="btn-primary py-2.5 text-d-label">
-                    {busy === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                    Approve
+                    {busy === t.id ? 'Updating...' : 'Approve'}
                   </button>
                   <button onClick={() => askReject(t.id)} disabled={busy === t.id} className="btn-ghost py-2.5 text-d-label">
-                    {busy === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
                     Reject
                   </button>
                   <button onClick={() => askReject(t.id)} disabled={busy === t.id} className="btn-ghost py-2.5 text-d-label text-red-600 hover:text-red-700">
-                    <Trash2 className="h-3.5 w-3.5" />
                     Remove
                   </button>
                 </div>
@@ -517,8 +476,7 @@ function TestimonyReview({ testimonies, onUpdate }: { testimonies: Testimony[]; 
       {approved.length > 0 && (
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 font-display text-d-title font-semibold text-ink-800">
-              <CheckCircle2 className="h-4 w-4 text-primary-500" />
+            <h3 className="font-display text-d-title font-semibold text-ink-800">
               Published ({approved.length})
             </h3>
             <button
@@ -526,7 +484,6 @@ function TestimonyReview({ testimonies, onUpdate }: { testimonies: Testimony[]; 
               disabled={clearBusy}
               className="btn-ghost py-2 text-d-label text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
             >
-              <Trash2 className="h-3.5 w-3.5" />
               Clear all
             </button>
           </div>
@@ -546,8 +503,7 @@ function TestimonyReview({ testimonies, onUpdate }: { testimonies: Testimony[]; 
       {rejected.length > 0 && (
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="flex items-center gap-2 font-display text-d-title font-semibold text-ink-800">
-              <X className="h-4 w-4 text-red-500" />
+            <h3 className="font-display text-d-title font-semibold text-ink-800">
               Rejected / Removed ({rejected.length})
             </h3>
           </div>
@@ -676,18 +632,17 @@ function ModerationQueue({ queue, loading, onUpdate }: { queue: Testimony[]; loa
   };
 
   const getStatusBadge = (t: Testimony) => {
-    if (t.crisis_flagged) return { label: 'CRISIS', color: 'bg-red-100 text-red-700', icon: <AlertTriangle className="h-3 w-3" /> };
-    if (t.reports_count > 0) return { label: `${t.reports_count} Reports`, color: 'bg-amber-100 text-amber-700', icon: <Shield className="h-3 w-3" /> };
-    return { label: 'Pending', color: 'bg-blue-100 text-blue-700', icon: <Clock className="h-3 w-3" /> };
+    if (t.crisis_flagged) return { label: 'CRISIS', color: 'bg-red-100 text-red-700' };
+    if (t.reports_count > 0) return { label: `${t.reports_count} Reports`, color: 'bg-amber-100 text-amber-700' };
+    return { label: 'Pending', color: 'bg-blue-100 text-blue-700' };
   };
 
-  const renderQueueSection = (title: string, items: Testimony[], Icon: LucideIcon, iconColor: string) => {
+  const renderQueueSection = (title: string, items: Testimony[]) => {
     if (items.length === 0) return null;
     return (
       <div className="mb-8">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="flex items-center gap-2 font-display text-d-title font-semibold text-ink-800">
-            <Icon className={`h-4 w-4 ${iconColor}`} />
+          <h3 className="font-display text-d-title font-semibold text-ink-800">
             {title} ({items.length})
           </h3>
         </div>
@@ -699,8 +654,7 @@ function ModerationQueue({ queue, loading, onUpdate }: { queue: Testimony[]; loa
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2 mb-2">
-                      <span className={`inline-flex items-center gap-1.5 rounded-full ${badge.color} px-2.5 py-1 text-d-label font-medium`}>
-                        {badge.icon}
+                      <span className={`inline-flex items-center rounded-full ${badge.color} px-2.5 py-1 text-d-label font-medium`}>
                         {badge.label}
                       </span>
                       <span className="text-d-label text-ink-400">
@@ -716,26 +670,21 @@ function ModerationQueue({ queue, loading, onUpdate }: { queue: Testimony[]; loa
                   </div>
                   <div className="flex flex-col gap-2 shrink-0">
                     <button onClick={() => approve(t.id)} disabled={busy === t.id} className="btn-primary py-2 text-d-label w-full">
-                      {busy === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                      Approve
+                      {busy === t.id ? 'Updating...' : 'Approve'}
                     </button>
                     <button onClick={() => { setRejectTarget({ id: t.id, reason: '' }); setShowRejectConfirm(true); }} disabled={busy === t.id} className="btn-ghost py-2 text-d-label w-full">
-                      <X className="h-3.5 w-3.5" />
                       Reject
                     </button>
                     <button onClick={() => { setRemoveTarget(t.id); setShowRemoveConfirm(true); }} disabled={busy === t.id} className="btn-ghost py-2 text-d-label text-red-600 hover:text-red-700 w-full">
-                      <Trash2 className="h-3.5 w-3.5" />
                       Remove
                     </button>
                     {t.reports_count > 0 && (
                       <button onClick={() => { setDismissTarget(t.id); setShowDismissConfirm(true); }} disabled={busy === t.id} className="btn-ghost py-2 text-d-label text-amber-600 hover:text-amber-700 w-full">
-                        <Shield className="h-3.5 w-3.5" />
                         Dismiss Reports
                       </button>
                     )}
                     {t.crisis_flagged && t.user_id && (
                       <button onClick={() => viewAuthor(t.id, t.title)} className="btn-ghost py-2 text-d-label text-primary-600 hover:text-primary-700 w-full">
-                        <Eye className="h-3.5 w-3.5" />
                         View Author (Crisis)
                       </button>
                     )}
@@ -750,14 +699,13 @@ function ModerationQueue({ queue, loading, onUpdate }: { queue: Testimony[]; loa
   };
 
   if (queue.length === 0) {
-    return <EmptyState icon={Shield} title="Moderation queue is empty" desc="All testimonies are up to date. No pending, reported, or crisis-flagged items." />;
+    return <EmptyState title="Moderation queue is empty" desc="All testimonies are up to date. No pending, reported, or crisis-flagged items." />;
   }
 
   return (
     <div className="space-y-4">
       <div className="mb-6 p-4 bg-parchment-50 rounded-xl border border-parchment-200">
-        <h3 className="font-display text-d-title font-semibold text-ink-800 flex items-center gap-2">
-          <Shield className="h-5 w-5 text-primary-600" />
+        <h3 className="font-display text-d-title font-semibold text-ink-800">
           Moderation Queue
         </h3>
         <p className="mt-1 text-d-body text-ink-500">
@@ -767,9 +715,9 @@ function ModerationQueue({ queue, loading, onUpdate }: { queue: Testimony[]; loa
         </p>
       </div>
 
-      {renderQueueSection('Crisis Flagged', crisisItems, AlertTriangle, 'text-red-500')}
-      {renderQueueSection('Reported', reportedItems, Shield, 'text-amber-500')}
-      {renderQueueSection('Pending Review', pendingItems, Clock, 'text-blue-500')}
+      {renderQueueSection('Crisis Flagged', crisisItems)}
+      {renderQueueSection('Reported', reportedItems)}
+      {renderQueueSection('Pending Review', pendingItems)}
 
       {/* Reject Confirm Dialog */}
       <ConfirmDialog
@@ -820,10 +768,7 @@ function ModerationQueue({ queue, loading, onUpdate }: { queue: Testimony[]; loa
       {showAuthorInfo && authorInfo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 p-4 backdrop-blur-sm animate-fade-in">
           <div className="card w-full max-w-md p-6 animate-fade-up">
-            <div className="mb-4 flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-red-100 text-red-600">
-                <AlertTriangle className="h-4 w-4" />
-              </span>
+            <div className="mb-4">
               <h3 className="font-display text-d-title font-semibold text-ink-800">Author Information (Crisis)</h3>
             </div>
             <div className="space-y-3 text-d-body text-ink-700">
@@ -961,13 +906,12 @@ function ClergyPosts({ posts, onUpdate }: { posts: ClergyPost[]; onUpdate: () =>
         </div>
         {message && <p className="rounded-lg bg-primary-50 px-4 py-3 text-d-body text-primary-700">{message}</p>}
         <button type="submit" disabled={busy || !title.trim() || !body.trim()} className="btn-primary">
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-          Publish post
+          {busy ? 'Publishing...' : 'Publish post'}
         </button>
       </form>
 
       {posts.length === 0 ? (
-        <EmptyState icon={Megaphone} title="No posts yet" desc="Your first message will appear here once you publish it." />
+        <EmptyState title="No posts yet" desc="Your first message will appear here once you publish it." />
       ) : (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -977,7 +921,6 @@ function ClergyPosts({ posts, onUpdate }: { posts: ClergyPost[]; onUpdate: () =>
               disabled={clearBusy}
               className="btn-ghost py-2 text-d-label text-red-600 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
             >
-              <Trash2 className="h-3.5 w-3.5" />
               Clear all
             </button>
           </div>
@@ -995,8 +938,7 @@ function ClergyPosts({ posts, onUpdate }: { posts: ClergyPost[]; onUpdate: () =>
                   </div>
                   <div className="flex gap-2">
                     <button onClick={() => saveEdit(post.id)} disabled={editBusy === post.id || !editTitle.trim() || !editBody.trim()} className="btn-primary py-2.5 text-d-label">
-                      {editBusy === post.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                      Save
+                      {editBusy === post.id ? 'Saving...' : 'Save'}
                     </button>
                     <button onClick={cancelEdit} className="btn-ghost py-2.5 text-d-label">
                       Cancel
@@ -1014,12 +956,10 @@ function ClergyPosts({ posts, onUpdate }: { posts: ClergyPost[]; onUpdate: () =>
                   <p className="mt-3 text-d-body leading-relaxed text-ink-600">{post.body}</p>
                   <div className="mt-4 flex gap-2">
                     <button onClick={() => startEdit(post)} className="btn-ghost py-2.5 text-d-label">
-                      <Pencil className="h-3.5 w-3.5" />
                       Edit
                     </button>
                     <button onClick={() => askDelete(post.id)} disabled={deleteBusy === post.id} className="btn-ghost py-2.5 text-d-label text-red-600 hover:text-red-700">
-                      {deleteBusy === post.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
-                      Delete
+                      {deleteBusy === post.id ? 'Deleting...' : 'Delete'}
                     </button>
                   </div>
                 </div>
@@ -1061,19 +1001,14 @@ function ClergyPosts({ posts, onUpdate }: { posts: ClergyPost[]; onUpdate: () =>
 }
 
 function EmptyState({
-  icon: Icon,
   title,
   desc,
 }: {
-  icon: LucideIcon;
   title: string;
   desc: string;
 }) {
   return (
     <div className="card flex flex-col items-center gap-3 p-8 text-center sm:p-12">
-      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600">
-        <Icon className="h-5 w-5" strokeWidth={1.5} />
-      </span>
       <h3 className="font-display text-d-title font-semibold text-ink-800">{title}</h3>
       <p className="max-w-xs text-d-body text-ink-500">{desc}</p>
     </div>

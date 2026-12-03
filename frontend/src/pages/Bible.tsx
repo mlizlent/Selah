@@ -1,21 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  BookOpen,
-  ChevronLeft,
-  ChevronRight,
-  Search,
-  Loader2,
-  Bookmark,
-  Copy,
-  Check,
-  ArrowRight,
-  X,
-  Star,
-  Play,
-  Scale,
-} from 'lucide-react';
-import {
   BIBLE_BOOKS,
   BIBLE_TRANSLATIONS,
   fetchChapter,
@@ -234,8 +219,7 @@ export default function Bible() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-ink-900/80 via-ink-900/55 to-parchment-50" />
         <div className="relative mx-auto flex min-h-[345px] max-w-5xl flex-col items-center justify-center px-6 pb-20 pt-16 text-center">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-d-label font-medium uppercase tracking-[0.2em] text-parchment-50 backdrop-blur-sm">
-            <BookOpen className="h-3.5 w-3.5" />
+          <span className="mb-4 inline-flex items-center rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-d-label font-medium uppercase tracking-[0.2em] text-parchment-50 backdrop-blur-sm">
             {translation.label}
           </span>
           <h1 className="font-display text-d-headline font-semibold text-parchment-50 drop-shadow-sm sm:text-d-display">
@@ -250,14 +234,13 @@ export default function Bible() {
       <div className="mx-auto -mt-10 max-w-5xl px-6">
         <div className="card relative z-10 mb-8 p-4 shadow-lg shadow-ink-900/5 sm:p-5">
           <form onSubmit={handleSearch} className="flex flex-col gap-3 sm:flex-row">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+            <div className="flex-1">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t('bible.searchPlaceholder')}
-                className="input-field h-12 pl-11"
+                className="input-field h-12"
               />
             </div>
             <div className="flex gap-2">
@@ -279,8 +262,7 @@ export default function Bible() {
                 ))}
               </select>
               <button type="submit" className="btn-primary h-12 shrink-0 px-5" disabled={searchLoading}>
-                {searchLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-                <span className="hidden sm:inline">{t('common.go')}</span>
+                {searchLoading ? t('common.loading') : t('common.go')}
               </button>
             </div>
           </form>
@@ -304,9 +286,8 @@ export default function Bible() {
                   setSearchResults(null);
                   setSearchQuery('');
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-parchment-200 bg-parchment-50 px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:border-primary-300 hover:text-primary-700"
+                className="inline-flex items-center rounded-full border border-parchment-200 bg-parchment-50 px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:border-primary-300 hover:text-primary-700"
               >
-                <X className="h-3.5 w-3.5" />
                 {t('common.clear')}
               </button>
             </div>
@@ -333,9 +314,8 @@ export default function Bible() {
                 }}
                 className="group w-full rounded-xl border border-parchment-200 bg-parchment-100/40 p-4 text-left transition-all hover:border-primary-300 hover:bg-primary-50/40"
               >
-                <div className="flex items-center justify-between">
+                <div>
                   <span className="text-d-label font-medium uppercase tracking-wide text-ink-400">{t('bible.currentPassage')}</span>
-                  <BookOpen className="h-4 w-4 text-primary-600" />
                 </div>
                 <p className="mt-2 font-display text-d-headline font-semibold leading-tight text-ink-800">{selectedBook.name}</p>
                 <p className="mt-1 text-d-body text-ink-500">Chapter {chapter} · {translation.short}</p>
@@ -364,13 +344,12 @@ export default function Bible() {
                     setShowChapterPicker(false);
                     setShowBookmarks(false);
                   }}
-                  className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-d-label font-medium transition-colors ${
+                  className={`inline-flex items-center justify-center rounded-xl border px-3 py-2.5 text-d-label font-medium transition-colors ${
                     showTableOfContents
                       ? 'border-gold-400/60 bg-gold-400/10 text-gold-600'
                       : 'border-parchment-200 bg-parchment-50 text-ink-600 hover:border-gold-400/60 hover:text-gold-600'
                   }`}
                 >
-                  <Scale className="h-3.5 w-3.5" />
                   {t('bible.tableOfContents')}
                 </button>
               </div>
@@ -382,13 +361,12 @@ export default function Bible() {
                     setShowChapterPicker(false);
                     setShowTableOfContents(false);
                   }}
-                  className={`inline-flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-d-label font-medium transition-colors ${
+                  className={`inline-flex w-full items-center justify-center rounded-xl border px-3 py-2.5 text-d-label font-medium transition-colors ${
                     showBookmarks
                       ? 'border-gold-400/60 bg-gold-400/10 text-gold-600'
                       : 'border-parchment-200 bg-parchment-50 text-ink-600 hover:border-gold-400/60 hover:text-gold-600'
                   }`}
                 >
-                  <Bookmark className="h-3.5 w-3.5" fill={showBookmarks ? 'currentColor' : 'none'} />
                   {t('common.saved')}
                 </button>
               </div>
@@ -399,9 +377,8 @@ export default function Bible() {
                     const book = BIBLE_BOOKS.find((b) => b.name === lastRead.book);
                     if (book) goToChapter(book, lastRead.chapter);
                   }}
-                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600/10 px-4 py-2.5 text-d-body font-medium text-primary-700 transition-colors hover:bg-primary-600/15"
+                  className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-primary-600/10 px-4 py-2.5 text-d-body font-medium text-primary-700 transition-colors hover:bg-primary-600/15"
                 >
-                  <Play className="h-4 w-4" />
                   {t('bible.continueReading', { book: lastRead.book, chapter: lastRead.chapter })}
                 </button>
               )}
@@ -427,10 +404,9 @@ export default function Bible() {
                         if (book) goToChapter(book, parsed.chapter);
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-parchment-200 bg-parchment-50/60 px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:border-primary-300 hover:text-primary-700"
+                    className="inline-flex items-center rounded-full border border-parchment-200 bg-parchment-50/60 px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:border-primary-300 hover:text-primary-700"
                   >
                     {q.label}
-                    <ArrowRight className="h-3 w-3" />
                   </button>
                 ))}
               </div>
@@ -444,10 +420,10 @@ export default function Bible() {
                   <h2 className="font-display text-d-title font-semibold text-ink-800">{t('bible.chooseBook')}</h2>
                   <button
                     onClick={() => setShowBookPicker(false)}
-                    className="rounded-full p-2 text-ink-500 transition-colors hover:bg-parchment-100"
+                    className="rounded-full px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:bg-parchment-100"
                     aria-label={t('bible.closeBookPicker')}
                   >
-                    <X className="h-5 w-5" />
+                    {t('common.close')}
                   </button>
                 </div>
                 <div className="mb-6">
@@ -497,9 +473,9 @@ export default function Bible() {
                   </h3>
                   <button
                     onClick={() => setShowChapterPicker(false)}
-                    className="rounded-full p-2 text-ink-500 transition-colors hover:bg-parchment-100"
+                    className="rounded-full px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:bg-parchment-100"
                   >
-                    <X className="h-5 w-5" />
+                    {t('common.close')}
                   </button>
                 </div>
                 <div className="grid grid-cols-6 gap-2 sm:grid-cols-8 md:grid-cols-10">
@@ -526,14 +502,13 @@ export default function Bible() {
                   <h2 className="font-display text-d-title font-semibold text-ink-800">{t('bible.yourBookmarks')}</h2>
                   <button
                     onClick={() => setShowBookmarks(false)}
-                    className="rounded-full p-2 text-ink-500 transition-colors hover:bg-parchment-100"
+                    className="rounded-full px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:bg-parchment-100"
                   >
-                    <X className="h-5 w-5" />
+                    {t('common.close')}
                   </button>
                 </div>
                 {bookmarks.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-parchment-300 bg-parchment-100/40 px-5 py-8 text-center">
-                    <Bookmark className="mx-auto mb-3 h-6 w-6 text-ink-300" />
                     <p className="text-d-body text-ink-500">{t('bible.noBookmarks')}</p>
                   </div>
                 ) : (
@@ -542,9 +517,6 @@ export default function Bible() {
                       const book = BIBLE_BOOKS.find((b) => b.name === bm.book);
                       return (
                         <div key={bm.id} className="group flex items-start gap-3 rounded-xl border border-parchment-200 bg-parchment-50/60 p-4 transition-colors hover:border-primary-200 hover:bg-parchment-50">
-                          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-500/15">
-                            <Star className="h-4 w-4 text-gold-500" fill="currentColor" />
-                          </div>
                           <div className="min-w-0 flex-1">
                             <button
                               onClick={() => book && goToBookmark(book, bm.chapter)}
@@ -556,10 +528,10 @@ export default function Bible() {
                           </div>
                           <button
                             onClick={() => removeBookmark(bm.id)}
-                            className="shrink-0 rounded-full p-2 text-ink-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                            className="shrink-0 rounded-full px-2.5 py-1 text-d-label font-medium text-ink-400 transition-colors hover:bg-red-50 hover:text-red-600"
                             aria-label={t('bible.removeBookmark')}
                           >
-                            <X className="h-4 w-4" />
+                            {t('common.delete')}
                           </button>
                         </div>
                       );
@@ -575,10 +547,10 @@ export default function Bible() {
                   <h2 className="font-display text-d-title font-semibold text-ink-800">{t('bible.tableOfContents')}</h2>
                   <button
                     onClick={() => setShowTableOfContents(false)}
-                    className="rounded-full p-2 text-ink-500 transition-colors hover:bg-parchment-100"
+                    className="rounded-full px-3 py-1.5 text-d-label font-medium text-ink-500 transition-colors hover:bg-parchment-100"
                     aria-label={t('bible.closeTableOfContents')}
                   >
-                    <X className="h-5 w-5" />
+                    {t('common.close')}
                   </button>
                 </div>
                 <div className="space-y-6">
@@ -598,7 +570,6 @@ export default function Bible() {
                               <p className="text-d-label text-ink-500">{book.chapters} {t('bible.chapters')}</p>
                             </div>
                           </div>
-                          <ChevronRight className="h-5 w-5 text-ink-400 group-hover:text-primary-600 transition-colors" />
                         </button>
                       ))}
                     </div>
@@ -619,7 +590,6 @@ export default function Bible() {
                               <p className="text-d-label text-ink-500">{book.chapters} {t('bible.chapters')}</p>
                             </div>
                           </div>
-                          <ChevronRight className="h-5 w-5 text-ink-400 group-hover:text-primary-600 transition-colors" />
                         </button>
                       ))}
                     </div>
@@ -641,16 +611,12 @@ export default function Bible() {
             ) : error ? (
               <div className="card border-primary-200/60 bg-primary-50/40 px-6 py-10 text-center">
                 <div className="mx-auto max-w-md">
-                  <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary-100">
-                    <BookOpen className="h-6 w-6 text-primary-600" />
-                  </div>
                   <h3 className="font-display text-d-title font-semibold text-ink-800">{t('bible.unableToLoad')}</h3>
                   <p className="mt-2 text-d-body text-ink-600">{error.message}</p>
                   <button
                     onClick={retryLoadChapter}
-                    className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary-300 bg-primary-600 px-5 py-2.5 text-d-body font-medium text-parchment-50 transition-all hover:bg-primary-700 hover:border-primary-400"
+                    className="mt-4 inline-flex items-center rounded-full border border-primary-300 bg-primary-600 px-5 py-2.5 text-d-body font-medium text-parchment-50 transition-all hover:bg-primary-700 hover:border-primary-400"
                   >
-                    <Loader2 className="h-4 w-4" />
                     {t('bible.tryAgain')}
                   </button>
                   {error.code === 'OFFLINE' && (
@@ -696,25 +662,21 @@ export default function Bible() {
                         <div className="mt-0.5 flex shrink-0 items-center gap-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
                           <button
                             onClick={() => toggleBookmark(v)}
-                            className={`rounded-full p-2 transition-colors ${
+                            className={`rounded-full px-2.5 py-1 text-d-label font-medium transition-colors ${
                               isBookmarked(v)
                                 ? 'bg-gold-400/15 text-gold-600 opacity-100'
                                 : 'text-ink-400 hover:bg-parchment-200 hover:text-gold-600'
                             }`}
                             aria-label={isBookmarked(v) ? t('bible.removeBookmark') : t('bible.addBookmark')}
                           >
-                            <Bookmark className="h-4 w-4" fill={isBookmarked(v) ? 'currentColor' : 'none'} />
+                            {isBookmarked(v) ? t('common.saved') : t('bible.addBookmark')}
                           </button>
                           <button
                             onClick={() => copyVerse(v)}
-                            className="rounded-full p-2 text-ink-400 transition-colors hover:bg-parchment-200 hover:text-primary-700"
+                            className="rounded-full px-2.5 py-1 text-d-label font-medium text-ink-400 transition-colors hover:bg-parchment-200 hover:text-primary-700"
                             aria-label={t('bible.copyVerse')}
                           >
-                            {copiedVerse === v.verse ? (
-                              <Check className="h-4 w-4 text-green-600" />
-                            ) : (
-                              <Copy className="h-4 w-4" />
-                            )}
+                            {copiedVerse === v.verse ? t('common.saved') : t('bible.copyVerse')}
                           </button>
                         </div>
                       </div>
@@ -738,9 +700,8 @@ export default function Bible() {
                       }
                     }}
                     disabled={loading || (selectedBook.name === 'Genesis' && chapter === 1)}
-                    className="inline-flex items-center gap-2 rounded-full border border-parchment-200 bg-parchment-50 px-4 py-2.5 text-d-body font-medium text-ink-600 transition-all hover:border-primary-300 hover:text-primary-700 disabled:opacity-30 disabled:hover:border-parchment-200 disabled:hover:text-ink-600"
+                    className="inline-flex items-center rounded-full border border-parchment-200 bg-parchment-50 px-4 py-2.5 text-d-body font-medium text-ink-600 transition-all hover:border-primary-300 hover:text-primary-700 disabled:opacity-30 disabled:hover:border-parchment-200 disabled:hover:text-ink-600"
                   >
-                    <ChevronLeft className="h-4 w-4" />
                     {t('common.previous')}
                   </button>
                   <p className="hidden text-d-label font-medium uppercase tracking-wide text-ink-400 sm:block">
@@ -761,10 +722,9 @@ export default function Bible() {
                       }
                     }}
                     disabled={loading || (selectedBook.name === 'Revelation' && chapter === selectedBook.chapters)}
-                    className="inline-flex items-center gap-2 rounded-full border border-parchment-200 bg-parchment-50 px-4 py-2.5 text-d-body font-medium text-ink-600 transition-all hover:border-primary-300 hover:text-primary-700 disabled:opacity-30 disabled:hover:border-parchment-200 disabled:hover:text-ink-600"
+                    className="inline-flex items-center rounded-full border border-parchment-200 bg-parchment-50 px-4 py-2.5 text-d-body font-medium text-ink-600 transition-all hover:border-primary-300 hover:text-primary-700 disabled:opacity-30 disabled:hover:border-parchment-200 disabled:hover:text-ink-600"
                   >
                     {t('common.next')}
-                    <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
 
@@ -773,7 +733,6 @@ export default function Bible() {
                   <div className="border-t border-parchment-200 bg-parchment-50/50 px-4 py-3 sm:px-8">
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-d-label text-ink-500">
                       <div className="flex items-center gap-2">
-                        <Scale className="h-4 w-4 text-primary-600" />
                         <span className="font-medium text-ink-600">{manifest.name}</span>
                         <span className="text-ink-400">·</span>
                         <span className="text-ink-400">{manifest.language.toUpperCase()}</span>

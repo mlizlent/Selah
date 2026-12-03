@@ -1,134 +1,101 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { LogOut, MessageCircle, Mail, Settings, HelpCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '@/contexts/AuthContext';
 
-interface AccountMenuItem {
+interface AccountLinkItem {
   labelKey: string;
-  path?: string;
-  action?: 'signout';
-  icon: React.ComponentType<{ className?: string }>;
+  path: string;
 }
 
-const MENU_ITEMS: AccountMenuItem[] = [
-  { labelKey: 'account.myJournal', path: '/journal', icon: MessageCircle },
-  { labelKey: 'account.myRequests', path: '/prayer/mine', icon: Mail },
-  { labelKey: 'account.settings', path: '/settings', icon: Settings },
-  { labelKey: 'account.help', path: '/help', icon: HelpCircle },
-  { labelKey: 'account.signOut', action: 'signout', icon: LogOut },
+const ACCOUNT_ITEMS: AccountLinkItem[] = [
+  { labelKey: 'account.myJournal', path: '/journal' },
+  { labelKey: 'account.settings', path: '/settings' },
 ];
 
 interface AccountMenuProps {
-  open: boolean;
-  onClose: () => void;
+  user: { email?: string } | null;
+  username: string | null;
+  expanded: boolean;
+  onToggle: () => void;
+  activePath: (path: string) => boolean;
+  onNavigate: (path: string) => void;
+  onOpenAccount: () => void;
+  onSignOut: () => void;
 }
 
-export default function AccountMenu({ open, onClose }: AccountMenuProps) {
-  const navigate = useNavigate();
-  const { signOut } = useAuth();
+/** Expandable account section rendered inside the left navigation drawer. */
+export default function AccountMenu({
+  user,
+  username,
+  expanded,
+  onToggle,
+  activePath,
+  onNavigate,
+  onOpenAccount,
+  onSignOut,
+}: AccountMenuProps) {
   const { t } = useTranslation();
-  const menuRef = useRef<HTMLDivElement>(null);
-  const [focusIndex, setFocusIndex] = useState<number | null>(null);
-
-    const handleSelect = useCallback(
-      (item: AccountMenuItem) => {
-        if (item.action === 'signout') {
-          void signOut().then(() => onClose());
-          return;
-        }
-      if (item.path) {
-        navigate(item.path);
-      }
-      onClose();
-    },
-    [navigate, signOut, onClose],
-  );
-
-  useEffect(() => {
-    if (!open) {
-      setFocusIndex(null);
-      return;
-    }
-    const items = menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]');
-    if (items?.[0]) {
-      items[0].focus();
-      setFocusIndex(0);
-    }
-  }, [open]);
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      const items = menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]');
-      if (!items?.length) return;
-      const idx = focusIndex ?? 0;
-      let next: number | undefined;
-      if (e.key === 'ArrowDown' || e.key === 'Tab') {
-        e.preventDefault();
-        next = (idx + 1) % items.length;
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        next = (idx - 1 + items.length) % items.length;
-      } else if (e.key === 'Home') {
-        e.preventDefault();
-        next = 0;
-      } else if (e.key === 'End') {
-        e.preventDefault();
-        next = items.length - 1;
-      } else if (e.key === 'Escape') {
-        onClose();
-        return;
-      }
-      if (next !== undefined && next !== idx) {
-        setFocusIndex(next);
-        items[next]?.focus();
-      }
-    },
-    [focusIndex, onClose],
-  );
-
-  useEffect(() => {
-    if (!open) return;
-    const onClick = (e: MouseEvent) => {
-      const anchor = document.querySelector('[aria-controls="account-menu"]');
-      const menu = menuRef.current;
-      if (anchor?.contains(e.target as Node) || menu?.contains(e.target as Node)) return;
-      onClose();
-    };
-    document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
-  }, [open, onClose]);
-
-  if (!open) return null;
+  const hasActiveChild = ACCOUNT_ITEMS.some((item) => activePath(item.path));
+  const subtitle = user ? username || user.email : t('nav.logInSignUp');
 
   return (
-    <div className="fixed top-[60px] right-0 z-60 mt-1 w-48">
-      <div className="absolute inset-0 bg-ink-950/40 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
-      <div
-        ref={menuRef}
-        role="menu"
-        aria-orientation="vertical"
-        className="relative w-full rounded-2xl border border-parchment-200 bg-parchment-50 p-2 shadow-2xl"
-        onKeyDown={handleKeyDown}
+    <div className="mt-3 border-t border-parchment-200 pt-3">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        aria-controls="sidebar-account-menu"
+        className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-d-body font-medium transition-all ${
+          !expanded && hasActiveChild
+            ? 'bg-primary-100 text-primary-700 shadow-primary-active'
+            : 'text-ink-700 hover:bg-primary-50/70 hover:text-primary-700'
+        }`}
       >
-        {MENU_ITEMS.map((item) => {
-          const Icon = item.icon;
-          return (
+        <span className="min-w-0 flex-1">
+          <span className="block leading-tight">{t('account.title')}</span>
+          {subtitle && (
+            <span className="block truncate text-d-label font-normal text-ink-500">
+              {subtitle}
+            </span>
+          )}
+        </span>
+        <span className="text-d-label text-ink-400">{expanded ? '−' : '+'}</span>
+      </button>
+
+      {expanded && (
+        <div id="sidebar-account-menu" className="mt-1 space-y-1 pl-3">
+          {ACCOUNT_ITEMS.map((item) => (
             <button
               key={item.labelKey}
-              role="menuitem"
-              onClick={() => handleSelect(item)}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-d-body text-ink-700 transition-colors hover:bg-primary-50 hover:text-primary-700 focus-visible:bg-primary-50 focus-visible:text-primary-700 focus-visible:outline-none"
+              type="button"
+              onClick={() => onNavigate(item.path)}
+              className={`flex w-full items-center rounded-lg px-3 py-2 text-left text-d-body font-medium transition-all ${
+                activePath(item.path)
+                  ? 'bg-primary-100 text-primary-700 shadow-primary-active'
+                  : 'text-ink-700 hover:bg-primary-50/70 hover:text-primary-700'
+              }`}
             >
-              <Icon className="h-5 w-5" />
               <span>{t(item.labelKey)}</span>
-              {item.action === 'signout' && (
-                <span className="ml-auto text-d-label text-ink-400">{t('account.signOutHint') || 'Signs you out'}</span>
-              )}
             </button>
-          );
-        })}
-      </div>
+          ))}
+
+          {user ? (
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="flex w-full items-center rounded-lg px-3 py-2 text-left text-d-body font-medium text-red-600 transition-colors hover:bg-red-50"
+            >
+              <span>{t('account.signOut')}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAccount}
+              className="flex w-full items-center rounded-lg px-3 py-2 text-left text-d-body font-medium text-primary-700 transition-colors hover:bg-primary-50/70"
+            >
+              <span>{t('nav.logInSignUp')}</span>
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

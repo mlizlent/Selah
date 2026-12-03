@@ -42,6 +42,7 @@
     "logInSignUp": "Log in / Sign up"
   },
   "account": {
+    "title": "Account",
     "ariaLabel": "Account menu",
     "myJournal": "My Journal",
     "myRequests": "My Requests",
@@ -277,10 +278,6 @@
     "errorBody": "We could not load the prayer requests right now.",
     "retry": "Try again"
   },
-  "settings": {
-    "title": "Settings",
-    "comingSoon": "Settings coming soon."
-  },
   "help": {
     "title": "Need Help Now?",
     "comingSoon": "Help coming soon.",
@@ -304,11 +301,13 @@
     "saved": "Saved.",
     "loadError": "Unable to load settings. Please try again.",
     "saveError": "Unable to save settings.",
+    "exportError": "Unable to export your data.",
     "deleteError": "Unable to delete account.",
     "active": "Active",
     "account": "Account",
     "displayName": "Display name",
     "displayNamePlaceholder": "Your display name",
+    "saveName": "Save",
     "email": "Email",
     "emailReadOnly": "Email cannot be changed here.",
     "changePassword": "Change password",
@@ -379,5 +378,41 @@
     "languages": "Languages",
     "footerMessage": "You matter. Your life matters. There are people who want to listen and help.",
     "footerSubtitle": "Please reach out to one of the resources above, or talk to someone you trust."
+  },
+  "journal": {
+    "badge": "My journal",
+    "title": "Journal",
+    "subtitle": "A quiet, private space to record prayers, reflections, and what God is showing you.",
+    "newEntry": "New entry",
+    "newTitle": "New entry",
+    "editTitle": "Edit entry",
+    "entryTitleLabel": "Title (optional)",
+    "titlePlaceholder": "What is on your heart?",
+    "body": "Entry",
+    "bodyPlaceholder": "Write freely. This is your quiet space.",
+    "save": "Save changes",
+    "saveEntry": "Save entry",
+    "saved": "Journal entry saved.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "back": "Back to journal",
+    "updated": "Updated",
+    "untitled": "Untitled",
+    "readMore": "Read more",
+    "searchPlaceholder": "Search your journal entries...",
+    "draftSaved": "Draft saved locally.",
+    "wordCount_one": "{{count}} word",
+    "wordCount_other": "{{count}} words",
+    "emptyTitle": "No entries yet",
+    "emptyBody": "Your journal entries will appear here. Start by writing a new entry.",
+    "noMatchesTitle": "No matching entries",
+    "noMatchesBody": "Try a different keyword or clear your search.",
+    "notFoundTitle": "Entry not found",
+    "notFoundBody": "We could not find that journal entry.",
+    "loadError": "Unable to load journal entries.",
+    "saveError": "Unable to save journal entry.",
+    "deleteError": "Unable to delete journal entry.",
+    "confirmDeleteTitle": "Delete journal entry?",
+    "confirmDelete": "This will permanently delete this journal entry. This action cannot be undone."
   }
 }

@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Play, ChevronLeft, ChevronRight, CheckCircle2, Loader2, Flame, BookOpen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { plansService, type ReadingPlan, type PlanDay } from '@/services/plans';
 
@@ -113,9 +112,6 @@ export default function PlansPage() {
           </div>
         ) : plans.length === 0 ? (
           <div className="card flex flex-col items-center gap-3 p-8 text-center sm:p-16">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-100 text-primary-500">
-              <BookOpen className="h-6 w-6" strokeWidth={1.5} />
-            </span>
             <h3 className="font-display text-d-title font-medium text-ink-700">
               {t('plans.emptyTitle') || 'No plans yet'}
             </h3>
@@ -140,9 +136,9 @@ export default function PlansPage() {
       <div className="mx-auto max-w-2xl px-6 pt-8 pb-24">
         <button
           onClick={() => navigate(`/popping/plans/${planId}`)}
-          className="inline-flex items-center gap-2 text-d-label text-ink-500 hover:text-ink-700 transition-colors mb-6"
+          className="inline-flex items-center text-d-label text-ink-500 hover:text-ink-700 transition-colors mb-6"
         >
-          <ChevronLeft className="h-4 w-4" /> {t('plans.backToPlan') || 'Back to plan'}
+          {t('plans.backToPlan') || 'Back to plan'}
         </button>
         <div className="card p-8 sm:p-12">
           <div className="flex items-center justify-between mb-6">
@@ -181,19 +177,17 @@ export default function PlansPage() {
               {prevDay !== null && (
                 <button
                   onClick={() => navigate(`/popping/plans/${planId}/day/${prevDay}`)}
-                  className="p-2 rounded-lg text-ink-500 hover:bg-parchment-100 transition-colors"
-                  title={t('plans.prevDay') || 'Previous day'}
+                  className="px-3 py-1.5 rounded-lg text-d-label font-medium text-ink-500 hover:bg-parchment-100 transition-colors"
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  {t('plans.prevDay') || 'Previous day'}
                 </button>
               )}
               {nextDay !== null && (
                 <button
                   onClick={() => navigate(`/popping/plans/${planId}/day/${nextDay}`)}
-                  className="p-2 rounded-lg text-ink-500 hover:bg-parchment-100 transition-colors"
-                  title={t('plans.nextDay') || 'Next day'}
+                  className="px-3 py-1.5 rounded-lg text-d-label font-medium text-ink-500 hover:bg-parchment-100 transition-colors"
                 >
-                  <ChevronRight className="h-5 w-5" />
+                  {t('plans.nextDay') || 'Next day'}
                 </button>
               )}
             </div>
@@ -202,8 +196,7 @@ export default function PlansPage() {
               disabled={saving === planId}
               className="btn-primary"
             >
-              {saving === planId ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-              {dayCompleted(p, d.dayNumber) ? t('plans.reopenDay') || 'Reopen day' : t('plans.completeDay') || 'Complete day'}
+              {saving === planId ? t('common.loading') : dayCompleted(p, d.dayNumber) ? t('plans.reopenDay') || 'Reopen day' : t('plans.completeDay') || 'Complete day'}
             </button>
           </div>
         </div>
@@ -214,7 +207,7 @@ export default function PlansPage() {
   if (!plan) {
     return (
       <div className="mx-auto max-w-3xl px-6 pt-8 pb-24 flex justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-primary-400" />
+        <p className="text-d-body text-ink-500">{t('common.loading')}</p>
       </div>
     );
   }
@@ -225,9 +218,9 @@ export default function PlansPage() {
     <div className="mx-auto max-w-3xl px-6 pt-8 pb-24">
       <button
         onClick={() => navigate('/popping/plans')}
-        className="inline-flex items-center gap-2 text-d-label text-ink-500 hover:text-ink-700 transition-colors mb-6"
+        className="inline-flex items-center text-d-label text-ink-500 hover:text-ink-700 transition-colors mb-6"
       >
-        <ChevronLeft className="h-4 w-4" /> {t('plans.back') || 'Back to plans'}
+        {t('plans.back') || 'Back to plans'}
       </button>
       <div className="mb-10">
         <p className="eyebrow mb-2">{t('plans.badge') || 'Reading plans'}</p>
@@ -238,8 +231,7 @@ export default function PlansPage() {
       </div>
 
       <div className="mb-8">
-        <h2 className="font-display text-d-title font-semibold text-ink-800 mb-4 flex items-center gap-2">
-          <Flame className="h-5 w-5 text-primary-600" strokeWidth={1.5} />
+        <h2 className="font-display text-d-title font-semibold text-ink-800 mb-4">
           {t('plans.progress') || 'Progress'}
         </h2>
         <div className="w-full bg-parchment-200 rounded-full h-3">
@@ -257,8 +249,7 @@ export default function PlansPage() {
             disabled={saving === plan.id}
             className="mt-4 btn-primary"
           >
-            {saving === plan.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
-            {t('plans.start') || 'Start plan'}
+            {saving === plan.id ? t('common.loading') : t('plans.start') || 'Start plan'}
           </button>
         )}
       </div>
@@ -278,7 +269,11 @@ export default function PlansPage() {
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-d-label font-medium text-ink-700">Day {dayNum}</span>
-                {status.completed && <CheckCircle2 className="h-4 w-4 text-primary-600" />}
+                {status.completed && (
+                  <span className="text-d-label font-medium text-primary-600">
+                    {t('plans.completed') || 'Completed'}
+                  </span>
+                )}
               </div>
               {dayContent && <h4 className="text-d-body font-semibold text-ink-800 line-clamp-1">{dayContent.title}</h4>}
             </button>

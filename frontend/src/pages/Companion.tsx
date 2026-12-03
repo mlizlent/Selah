@@ -1,15 +1,4 @@
 import { useState, useRef, useEffect } from 'react';
-import {
-  Send,
-  Sparkles,
-  BookOpen,
-  HandHeart,
-  CalendarHeart,
-  AlertCircle,
-  Loader2,
-  ArrowRight,
-  CheckCircle2,
-} from 'lucide-react';
 import { fetchCompanionReply } from '@/lib/ai';
 import type { CompanionReply } from '@/lib/companion';
 import { CRISIS_RESOURCES } from '@/lib/crisis';
@@ -112,9 +101,6 @@ export default function Companion() {
           ))}
           {thinking && (
             <div className="flex items-center gap-2 text-ink-400">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-primary-500">
-                <Sparkles className="h-4 w-4" />
-              </span>
               <div className="flex gap-1">
                 <span className="h-2 w-2 animate-soft-pulse rounded-full bg-primary-300" />
                 <span className="h-2 w-2 animate-soft-pulse rounded-full bg-primary-300" style={{ animationDelay: '0.3s' }} />
@@ -169,7 +155,7 @@ export default function Companion() {
               disabled={!input.trim() || thinking}
               className="btn-primary shrink-0 px-4 py-2.5"
             >
-              <Send className="h-4 w-4" />
+              Send
             </button>
           </form>
         </div>
@@ -207,9 +193,6 @@ function MessageBubble({
 
   return (
     <div className="flex justify-start animate-fade-up">
-      <span className="mr-2 mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-600">
-        <Sparkles className="h-4 w-4" strokeWidth={1.5} />
-      </span>
         <div className="max-w-[85%] space-y-3">
           <div className="rounded-2xl rounded-bl-md bg-parchment-100 px-4 py-3 text-d-body leading-relaxed text-ink-700">
             {splitIntoParagraphs(message.text).map((para, i) => (
@@ -219,8 +202,7 @@ function MessageBubble({
 
         {message.isCrisis && (
           <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-            <div className="flex items-center gap-2 text-red-700">
-              <AlertCircle className="h-4 w-4" />
+            <div className="text-red-700">
               <p className="text-d-label font-semibold uppercase tracking-wide2">Please reach out now</p>
             </div>
             <ul className="mt-3 space-y-1.5">
@@ -238,8 +220,7 @@ function MessageBubble({
 
         {message.verses && message.verses.length > 0 && (
           <div className="space-y-2">
-            <p className="flex items-center gap-1.5 text-d-label uppercase tracking-wide2 text-gold-600">
-              <BookOpen className="h-3.5 w-3.5" />
+            <p className="text-d-label uppercase tracking-wide2 text-gold-600">
               Scripture for this moment
             </p>
             {message.verses.map((v) => (
@@ -258,16 +239,14 @@ function MessageBubble({
           <div className="flex flex-wrap gap-2 pt-1">
             <button
               onClick={() => onEscalate('prayer')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-primary-300 bg-primary-50 px-3 py-1.5 text-d-label font-medium text-primary-700 transition-colors hover:bg-primary-100"
+              className="inline-flex items-center rounded-full border border-primary-300 bg-primary-50 px-3 py-1.5 text-d-label font-medium text-primary-700 transition-colors hover:bg-primary-100"
             >
-              <HandHeart className="h-3.5 w-3.5" />
               Send this as a prayer request
             </button>
             <button
               onClick={() => onEscalate('appointment')}
-              className="inline-flex items-center gap-1.5 rounded-full border border-gold-400 bg-gold-500/10 px-3 py-1.5 text-d-label font-medium text-gold-600 transition-colors hover:bg-gold-500/20"
+              className="inline-flex items-center rounded-full border border-gold-400 bg-gold-500/10 px-3 py-1.5 text-d-label font-medium text-gold-600 transition-colors hover:bg-gold-500/20"
             >
-              <CalendarHeart className="h-3.5 w-3.5" />
               Book an appointment with the Clergy
             </button>
           </div>
@@ -358,9 +337,6 @@ function EscalationModal({
       <div className="card w-full max-w-md p-6 animate-fade-up">
         {done ? (
           <div className="text-center">
-            <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600">
-              <CheckCircle2 className="h-6 w-6" strokeWidth={1.5} />
-            </span>
             <h3 className="font-display text-d-title font-semibold text-ink-800">
               {type === 'prayer' ? 'Your prayer request was sent' : 'Your appointment request was sent'}
             </h3>
@@ -376,10 +352,7 @@ function EscalationModal({
           </div>
         ) : (
           <>
-            <div className="mb-5 flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-100 text-primary-600">
-                {type === 'prayer' ? <HandHeart className="h-4 w-4" /> : <CalendarHeart className="h-4 w-4" />}
-              </span>
+            <div className="mb-5">
               <h3 className="font-display text-d-title font-semibold text-ink-800">
                 {type === 'prayer' ? 'Send as a prayer request' : 'Book an appointment'}
               </h3>
@@ -464,14 +437,7 @@ function EscalationModal({
                   disabled={submitting || (type === 'appointment' && !contact.trim())}
                   className="btn-primary flex-1 py-2.5"
                 >
-                  {submitting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <>
-                      {type === 'prayer' ? 'Send' : 'Request'}
-                      <ArrowRight className="h-4 w-4" />
-                    </>
-                  )}
+                  {submitting ? 'Sending...' : type === 'prayer' ? 'Send' : 'Request'}
                 </button>
               </div>
             </div>

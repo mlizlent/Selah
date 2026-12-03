@@ -42,6 +42,7 @@
     "logInSignUp": "Ingia / Jisajili"
   },
   "account": {
+    "title": "Akaunti",
     "ariaLabel": "Menyu ya akaunti",
     "myJournal": "Diaari Yangu",
     "myRequests": "Maombi Yangu",
@@ -277,10 +278,6 @@
     "errorBody": "Hatukuweza kupakia maombi ya sala hivi sasa.",
     "retry": "Jaribu tena"
   },
-  "settings": {
-    "title": "Mipangilio",
-    "comingSoon": "Mipangilio itafika hivi karibuni."
-  },
   "help": {
     "title": "Unahitaji Msaada Sasa?",
     "comingSoon": "Msaada itafika hivi karibuni.",
@@ -304,11 +301,13 @@
     "saved": "Imehifadhiwa.",
     "loadError": "Hajaweza kupakia mipangilio. Tafadhali jaribu tena.",
     "saveError": "Hajaweza kuweka mipangilio.",
+    "exportError": "Imeshindikana kuhamisha data yako.",
     "deleteError": "Hajaweza kufuta akaunti.",
     "active": "Ingawa",
     "account": "Akaunti",
     "displayName": "Jina la pengine",
     "displayNamePlaceholder": "Jina la pengine lako",
+    "saveName": "Hifadhi",
     "email": "Barua pepe",
     "emailReadOnly": "Barua pepe hailagwi kubadilika hapa.",
     "changePassword": "Badilisha nenosiri",
@@ -378,6 +377,42 @@
     "pendingVerification": "Inasubiri Uthibitishwaji",
     "languages": "Lugha",
     "footerMessage": "Wewe unastahili. Maisha yako yanastahili. Kuna watu wanaotaka kusikiliza na kukusaidia.",
-    "footerSubtitle": "Tafadhali wasiliana na moja ya rasilimali hapo juu, au zungumza na mtu unayemtumaini."
+    "footerSubtitle": "Tafadhali wasiliana na mmoja wa rasilimali hapo juu, au zungumza na mtu unayemtumaini."
+  },
+  "journal": {
+    "badge": "Shajara yangu",
+    "title": "Shajara",
+    "subtitle": "Mahali patulivu pa faragha pa kuandika maombi, tafakari, na yale Mungu anayokuonyesha.",
+    "newEntry": "Andiko jipya",
+    "newTitle": "Andiko jipya",
+    "editTitle": "Hariri andiko",
+    "entryTitleLabel": "Kichwa (si lazima)",
+    "titlePlaceholder": "Nini kiko moyoni mwako?",
+    "body": "Andiko",
+    "bodyPlaceholder": "Andika kwa uhuru. Hapa ni mahali pako pa utulivu.",
+    "save": "Hifadhi mabadiliko",
+    "saveEntry": "Hifadhi andiko",
+    "saved": "Andiko la shajara limehifadhiwa.",
+    "edit": "Hariri",
+    "delete": "Futa",
+    "back": "Rudi kwenye shajara",
+    "updated": "Ilisasishwa",
+    "untitled": "Bila kichwa",
+    "readMore": "Soma zaidi",
+    "searchPlaceholder": "Tafuta maandiko ya shajara...",
+    "draftSaved": "Rasimu imehifadhiwa kwenye kifaa.",
+    "wordCount_one": "Neno {{count}}",
+    "wordCount_other": "Maneno {{count}}",
+    "emptyTitle": "Bado hakuna maandiko",
+    "emptyBody": "Maandiko yako ya shajara yataonekana hapa. Anza kwa kuandika andiko jipya.",
+    "noMatchesTitle": "Hakuna maandiko yanayolingana",
+    "noMatchesBody": "Jaribu neno jingine au futa utafutaji.",
+    "notFoundTitle": "Andiko halijapatikana",
+    "notFoundBody": "Hatukuweza kupata andiko hilo la shajara.",
+    "loadError": "Imeshindikana kupakia maandiko ya shajara.",
+    "saveError": "Imeshindikana kuhifadhi andiko la shajara.",
+    "deleteError": "Imeshindikana kufuta andiko la shajara.",
+    "confirmDeleteTitle": "Futa andiko la shajara?",
+    "confirmDelete": "Hii itafuta kabisa andiko hili la shajara. Hatua hii haiwezi kutenduliwa."
   }
 }

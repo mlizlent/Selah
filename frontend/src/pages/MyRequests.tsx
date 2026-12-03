@@ -1,17 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Loader2, Mail, CalendarHeart, Clock, CheckCircle2, Trash2, Quote, AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
 import { useAuth } from '@/contexts/AuthContext';
 import type { PrayerRequest, Appointment, Testimony } from '@/lib/supabase';
 import ConfirmDialog from '@/components/ConfirmDialog';
 
-const STATUS_META: Record<string, { label: string; icon: typeof Clock; color: string; bg: string }> = {
-  pending: { label: 'Pending', icon: Clock, color: 'text-ink-500', bg: 'bg-parchment-100' },
-  praying: { label: 'Being prayed over', icon: Clock, color: 'text-gold-600', bg: 'bg-gold-500/10' },
-  prayed: { label: 'Prayed for', icon: CheckCircle2, color: 'text-primary-600', bg: 'bg-primary-50' },
-  scheduled: { label: 'Scheduled', icon: CalendarHeart, color: 'text-gold-600', bg: 'bg-gold-500/10' },
-  completed: { label: 'Completed', icon: CheckCircle2, color: 'text-primary-600', bg: 'bg-primary-50' },
+const STATUS_META: Record<string, { label: string; color: string; bg: string }> = {
+  pending: { label: 'Pending', color: 'text-ink-500', bg: 'bg-parchment-100' },
+  praying: { label: 'Being prayed over', color: 'text-gold-600', bg: 'bg-gold-500/10' },
+  prayed: { label: 'Prayed for', color: 'text-primary-600', bg: 'bg-primary-50' },
+  scheduled: { label: 'Scheduled', color: 'text-gold-600', bg: 'bg-gold-500/10' },
+  completed: { label: 'Completed', color: 'text-primary-600', bg: 'bg-primary-50' },
 };
 
 const TESTIMONY_STATUS_LABELS: Record<string, { label: string; color: string; bg: string }> = {
@@ -123,14 +122,13 @@ export default function MyRequests() {
 
       {loading ? (
         <div className="flex justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-primary-400" />
+          <p className="text-d-body text-ink-500">{t('common.loading')}</p>
         </div>
       ) : (
         <div className="space-y-8">
           {activeTab === 'prayer' && (
             <section aria-labelledby="tab-prayer">
-              <h2 className="font-display text-d-title font-semibold text-ink-800 mb-4 flex items-center gap-2">
-                <Quote className="h-5 w-5 text-primary-600" strokeWidth={1.5} />
+              <h2 className="font-display text-d-title font-semibold text-ink-800 mb-4">
                 {t('myRequests.prayerRequests') || 'Prayer Requests'}
               </h2>
               {requests.length === 0 ? (
@@ -145,14 +143,12 @@ export default function MyRequests() {
                       <div key={r.id} className="card p-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className={`inline-flex items-center gap-1.5 rounded-full ${meta.bg} px-2.5 py-1 text-d-label font-medium ${meta.color}`}>
-                              <meta.icon className="h-3 w-3" strokeWidth={2} />
+                            <span className={`inline-flex items-center rounded-full ${meta.bg} px-2.5 py-1 text-d-label font-medium ${meta.color}`}>
                               {meta.label}
                             </span>
                             <span className="rounded-full bg-parchment-100 px-2.5 py-1 text-d-label text-ink-600">{r.category}</span>
                             {r.crisisFlagged && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-red-100 text-red-700 px-2 py-1 text-d-label font-medium">
-                                <AlertTriangle className="h-3 w-3" />
+                              <span className="inline-flex items-center rounded-full bg-red-100 text-red-700 px-2 py-1 text-d-label font-medium">
                                 Crisis Flagged
                               </span>
                             )}
@@ -160,10 +156,9 @@ export default function MyRequests() {
                           <button
                             onClick={() => setDeleteConfirm({ type: 'prayer', id: r.id })}
                             disabled={deleting === r.id}
-                            className="p-2 rounded-lg text-ink-400 hover:text-red-500 hover:bg-red-50 transition-colors disabled:opacity-50"
-                            title={t('myRequests.deletePrayer') || 'Delete prayer request'}
+                            className="px-2.5 py-1 rounded-lg text-d-label font-medium text-ink-500 hover:text-red-500 hover:bg-red-50 transition-colors disabled:opacity-50"
                           >
-                            <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                            {t('common.delete') || 'Delete'}
                           </button>
                         </div>
                         <p className="mt-3 text-d-body leading-relaxed text-ink-700">{r.body}</p>
@@ -186,8 +181,7 @@ export default function MyRequests() {
 
           {activeTab === 'testimony' && (
             <section aria-labelledby="tab-testimony">
-              <h2 className="font-display text-d-title font-semibold text-ink-800 mb-4 flex items-center gap-2">
-                <Quote className="h-5 w-5 text-primary-600" strokeWidth={1.5} />
+              <h2 className="font-display text-d-title font-semibold text-ink-800 mb-4">
                 {t('myRequests.testimonies') || 'Testimonies'}
               </h2>
               {testimonies.length === 0 ? (
@@ -202,12 +196,11 @@ export default function MyRequests() {
                       <div key={testimony.id} className="card p-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <span className={`inline-flex items-center gap-1.5 rounded-full ${meta.bg} px-2.5 py-1 text-d-label font-medium ${meta.color}`}>
+                            <span className={`inline-flex items-center rounded-full ${meta.bg} px-2.5 py-1 text-d-label font-medium ${meta.color}`}>
                               {meta.label}
                             </span>
                             {testimony.crisis_flagged && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-red-100 text-red-700 px-2 py-1 text-d-label font-medium">
-                                <AlertTriangle className="h-3 w-3" />
+                              <span className="inline-flex items-center rounded-full bg-red-100 text-red-700 px-2 py-1 text-d-label font-medium">
                                 Crisis Flagged
                               </span>
                             )}
@@ -215,10 +208,9 @@ export default function MyRequests() {
                           <button
                             onClick={() => setDeleteConfirm({ type: 'testimony', id: testimony.id, title: testimony.title })}
                             disabled={deleting === testimony.id}
-                            className="p-2 rounded-lg text-ink-400 hover:text-red-500 hover:bg-red-50 transition-colors disabled:opacity-50"
-                            title={t('myRequests.deleteTestimony') || 'Delete testimony'}
+                            className="px-2.5 py-1 rounded-lg text-d-label font-medium text-ink-500 hover:text-red-500 hover:bg-red-50 transition-colors disabled:opacity-50"
                           >
-                            <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+                            {t('common.delete') || 'Delete'}
                           </button>
                         </div>
                         <h3 className="mt-3 font-display text-d-body font-semibold text-ink-800">{testimony.title}</h3>
@@ -236,8 +228,7 @@ export default function MyRequests() {
 
           {activeTab === 'appointment' && (
             <section aria-labelledby="tab-appointment">
-              <h2 className="font-display text-d-title font-semibold text-ink-800 mb-4 flex items-center gap-2">
-                <CalendarHeart className="h-5 w-5 text-blue-600" strokeWidth={1.5} />
+              <h2 className="font-display text-d-title font-semibold text-ink-800 mb-4">
                 {t('myRequests.appointments') || 'Appointments'}
               </h2>
               {appointments.length === 0 ? (
@@ -251,13 +242,12 @@ export default function MyRequests() {
                     return (
                       <div key={a.id} className="card p-5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className={`inline-flex items-center gap-1.5 rounded-full ${meta.bg} px-2.5 py-1 text-d-label font-medium ${meta.color}`}>
+                          <span className={`inline-flex items-center rounded-full ${meta.bg} px-2.5 py-1 text-d-label font-medium ${meta.color}`}>
                             {meta.label}
                           </span>
                         </div>
                         <p className="mt-3 text-d-body leading-relaxed text-ink-700">{a.reason}</p>
-                        <div className="mt-3 flex items-center gap-2 rounded-lg bg-parchment-100 px-3 py-2 text-d-body text-ink-700">
-                          <Mail className="h-4 w-4 text-primary-600" />
+                        <div className="mt-3 rounded-lg bg-parchment-100 px-3 py-2 text-d-body text-ink-700">
                           <span className="font-medium">{a.contact}</span>
                         </div>
                         <p className="mt-3 text-d-label text-ink-400">

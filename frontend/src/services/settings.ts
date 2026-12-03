@@ -1,5 +1,5 @@
 import { api } from '@/lib/api';
-import { client, USE_MOCK } from './client';
+import { USE_MOCK } from './client';
 
 export type BibleVersion = 'kjv' | 'web' | 'swahili' | 'nlt' | 'niv';
 
@@ -29,7 +29,7 @@ export const BIBLE_VERSIONS: { value: BibleVersion; label: string; disabled?: bo
   { value: 'niv', label: 'New International Version (NIV)', disabled: true, note: 'Coming soon' },
 ];
 
-const MOCK_USER_ID = 'user_mock_1';
+const MOCK_SETTINGS_KEY = 'selah-mock:settings';
 
 interface RawSettings {
   displayName?: string | null;
@@ -65,10 +65,47 @@ function toSettings(raw: RawSettings): UserSettings {
   };
 }
 
+function loadMockSettings(): UserSettings {
+  try {
+    const raw = localStorage.getItem(MOCK_SETTINGS_KEY);
+    if (raw) {
+      return toSettings(JSON.parse(raw) as RawSettings);
+    }
+  } catch {
+    // ignore corrupted storage
+  }
+  return toSettings({});
+}
+
+function saveMockSettings(settings: UserSettings): void {
+  try {
+    localStorage.setItem(MOCK_SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearLocalUserData(): void {
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith('selah-mock:') || key.startsWith('selah-draft:'))) {
+        keysToRemove.push(key);
+      }
+    }
+    for (const key of keysToRemove) {
+      localStorage.removeItem(key);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export const settingsService = {
   async get(): Promise<UserSettings> {
     if (USE_MOCK) {
-      return toSettings((await client.get<RawSettings>(`/api/settings/${MOCK_USER_ID}`)));
+      return loadMockSettings();
     }
     const res = await api.get<{ settings: RawSettings }>('/api/settings');
     return toSettings(res.settings);
@@ -76,14 +113,58 @@ export const settingsService = {
 
   async patch(updates: Partial<UserSettings>): Promise<UserSettings> {
     if (USE_MOCK) {
-      const updated = await client.patch<RawSettings>(`/api/settings/${MOCK_USER_ID}`, updates);
-      return toSettings(updated);
+      const current = loadMockSettings();
+      const next = toSettings({
+        ...current,
+        ...updates,
+        notifications: {
+          ...current.notifications,
+          ...(updates.notifications ?? {}),
+        },
+        privacy: {
+          ...current.privacy,
+          ...(updates.privacy ?? {}),
+        },
+      });
+      saveMockSettings(next);
+      return next;
     }
     const res = await api.patch<{ settings: RawSettings }>('/api/settings', updates);
     return toSettings(res.settings);
   },
 
+  async exportData(): Promise<unknown> {
+    if (USE_MOCK) {
+      let journal: unknown[] = [];
+      try {
+        const raw = localStorage.getItem('selah-mock::api:journal');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) journal = parsed;
+        }
+      } catch {
+        journal = [];
+      }
+      return {
+        exportedAt: new Date().toISOString(),
+        settings: loadMockSettings(),
+        journal,
+      };
+    }
+    return api.get('/api/settings/export');
+  },
+
   async deleteAccount(): Promise<void> {
+    if (USE_MOCK) {
+      try {
+        await api.del('/api/auth/account');
+      } catch {
+        // Offline mock mode may not have a running API server
+      }
+      clearLocalUserData();
+      return;
+    }
     await api.del('/api/auth/account');
+    clearLocalUserData();
   },
 };

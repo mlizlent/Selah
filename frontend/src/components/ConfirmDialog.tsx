@@ -7,6 +7,7 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   onCancel: () => void;
   danger?: boolean;
+  confirmDisabled?: boolean;
   customContent?: React.ReactNode;
 }
 
@@ -19,6 +20,7 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
   danger = false,
+  confirmDisabled = false,
   customContent,
 }: ConfirmDialogProps) {
   if (!open) return null;
@@ -31,13 +33,17 @@ export default function ConfirmDialog({
         <p className="mt-2 text-d-body text-ink-600">{message}</p>
         {customContent && <div className="mt-4">{customContent}</div>}
         <div className="mt-6 flex gap-2">
-          <button onClick={onCancel} className="btn-ghost flex-1 py-2 text-d-label">
+          <button type="button" onClick={onCancel} className="btn-ghost flex-1 py-2 text-d-label">
             {cancelLabel}
           </button>
           <button
+            type="button"
             onClick={onConfirm}
-            className={`flex-1 py-2 text-d-label font-medium text-parchment-50 ${
-              danger ? 'bg-red-600 hover:bg-red-700' : 'btn-primary'
+            disabled={confirmDisabled}
+            className={`flex-1 py-2 text-d-label font-medium text-parchment-50 transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+              danger
+                ? 'rounded-full bg-red-600 px-6 hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400'
+                : 'btn-primary'
             }`}
           >
             {confirmLabel}

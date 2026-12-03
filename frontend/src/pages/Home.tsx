@@ -1,25 +1,15 @@
 import { useState, useEffect } from 'react';
-import {
-  Heart,
-  MessageCircleHeart,
-  BookOpen,
-  Sparkles,
-  HandHeart,
-  ArrowRight,
-  Quote,
-  ShieldCheck,
-} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
 const HERO_IMG =
   'https://cdn.tuko.co.ke/images/1200x675/0fgjhs6nr7e7ua565.jpeg?v=1';
 
-const FEATURES: { icon: React.ElementType; key: string; path: string }[] = [
-  { icon: MessageCircleHeart, key: 'companion', path: '/nia' },
-  { icon: HandHeart, key: 'prayer', path: '/prayer' },
-  { icon: BookOpen, key: 'testimonies', path: '/testimonies' },
-  { icon: BookOpen, key: 'bible', path: '/bible' },
+const FEATURES: { key: string; path: string }[] = [
+  { key: 'companion', path: '/nia' },
+  { key: 'prayer', path: '/prayer' },
+  { key: 'testimonies', path: '/testimonies' },
+  { key: 'bible', path: '/bible' },
 ];
 
 export default function Home() {
@@ -48,8 +38,7 @@ export default function Home() {
           }`}
         >
           <div className="mb-8 flex justify-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-d-body font-semibold uppercase tracking-[0.28em] text-white shadow-[0_0_35px_rgba(255,255,255,0.12)] backdrop-blur-md">
-              <BookOpen className="h-4 w-4" />
+            <div className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-d-body font-semibold uppercase tracking-[0.28em] text-white shadow-[0_0_35px_rgba(255,255,255,0.12)] backdrop-blur-md">
               {t('home.badge')}
             </div>
           </div>
@@ -63,12 +52,9 @@ export default function Home() {
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <button onClick={() => navigate('/nia')} className="btn-primary group">
-              <Sparkles className="h-4 w-4" />
               {t('home.talkCta')}
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </button>
             <button onClick={() => navigate('/prayer')} className="btn-ghost border-white/30 bg-white/10 text-white hover:bg-white/20">
-              <Heart className="h-4 w-4" strokeWidth={1.5} />
               {t('home.requestCta')}
             </button>
           </div>
@@ -90,17 +76,13 @@ export default function Home() {
               className="card group flex flex-col p-8 transition-all duration-500 hover:-translate-y-1 hover:shadow-md"
               style={{ animationDelay: `${i * 100}ms` }}
             >
-              <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600 transition-colors group-hover:bg-primary-600 group-hover:text-parchment-50">
-                <f.icon className="h-5 w-5" strokeWidth={1.5} />
-              </span>
               <h3 className="font-display text-d-title font-semibold text-ink-800">{t(`home.features.${f.key}.title`)}</h3>
               <p className="mt-3 flex-1 text-d-body leading-relaxed text-ink-500">{t(`home.features.${f.key}.desc`)}</p>
               <button
                 onClick={() => navigate(f.path)}
-                className="mt-6 inline-flex items-center gap-1.5 text-d-body font-medium text-primary-600 transition-colors hover:text-primary-700"
+                className="mt-6 inline-flex items-center text-d-body font-medium text-primary-600 transition-colors hover:text-primary-700"
               >
                 {t(`home.features.${f.key}.cta`)}
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </button>
             </div>
           ))}
@@ -114,7 +96,6 @@ export default function Home() {
           <div className="absolute -right-20 bottom-0 h-72 w-72 animate-breath rounded-full bg-parchment-200 blur-3xl" style={{ animationDelay: '2s' }} />
         </div>
         <div className="relative mx-auto max-w-2xl px-6 text-center">
-          <Quote className="mx-auto mb-6 h-8 w-8 text-gold-400/80" strokeWidth={1} />
           <p className="font-display text-d-headline font-medium italic leading-relaxed text-parchment-50 sm:text-d-headline">
             {t('home.verseText')}
           </p>
@@ -124,16 +105,11 @@ export default function Home() {
 
       {/* Safety note */}
       <section className="mx-auto max-w-3xl px-6 py-20">
-        <div className="card flex flex-col items-center gap-4 p-8 text-center sm:flex-row sm:text-left">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-500/15 text-gold-600">
-            <ShieldCheck className="h-5 w-5" strokeWidth={1.5} />
-          </span>
-          <div>
-            <h3 className="font-display text-d-title font-semibold text-ink-800">{t('home.boundaryTitle')}</h3>
-            <p className="mt-1 text-d-body leading-relaxed text-ink-500">
-              {t('home.boundaryBody')}
-            </p>
-          </div>
+        <div className="card p-8 text-center sm:text-left">
+          <h3 className="font-display text-d-title font-semibold text-ink-800">{t('home.boundaryTitle')}</h3>
+          <p className="mt-1 text-d-body leading-relaxed text-ink-500">
+            {t('home.boundaryBody')}
+          </p>
         </div>
       </section>
     </div>

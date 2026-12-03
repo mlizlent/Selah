@@ -1,15 +1,4 @@
 import { useState, useEffect } from 'react';
-import {
-  Quote,
-  Plus,
-  Loader2,
-  CheckCircle2,
-  Send,
-  Sparkles,
-  Heart,
-  Flag,
-  AlertCircle,
-} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api';
 import type { Testimony, CrisisResource, REPORT_REASONS } from '@/lib/supabase';
@@ -61,20 +50,16 @@ export default function Testimonies() {
           {t('testimonies.subtitle') || 'What happened after a prayer was answered. Read what others have shared and when the time is right, share your own.'}
         </p>
         <button onClick={() => setShowForm(true)} className="btn-primary mt-8">
-          <Plus className="h-4 w-4" />
           {t('testimonies.cta') || 'Share your testimony'}
         </button>
       </div>
 
       {loading ? (
         <div className="flex justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-primary-400" />
+          <p className="text-d-body text-ink-500">{t('common.loading')}</p>
         </div>
       ) : testimonies.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 p-8 text-center sm:p-16">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-100 text-primary-500">
-            <Quote className="h-6 w-6" strokeWidth={1.5} />
-          </span>
           <h3 className="font-display text-d-title font-medium text-ink-700">{t('testimonies.emptyTitle') || 'No testimonies yet'}</h3>
           <p className="max-w-sm text-d-body text-ink-500">
             {t('testimonies.emptyBody') || 'Be the first to share what God has done. Your story could be exactly what someone else needs to read.'}
@@ -124,6 +109,7 @@ export default function Testimonies() {
 const CARD_TINTS = ['bg-parchment-50', 'bg-primary-50/60', 'bg-gold-500/5'];
 
 function TestimonyCard({ testimony, index, onReport }: { testimony: Testimony; index: number; onReport: (id: string, title: string) => void }) {
+  const { t } = useTranslation();
   const tint = CARD_TINTS[index % CARD_TINTS.length];
   const statusLabel = testimony.status === 'approved' ? 'Published' : 
     testimony.status === 'pending' ? 'Pending Review' :
@@ -131,22 +117,16 @@ function TestimonyCard({ testimony, index, onReport }: { testimony: Testimony; i
 
   return (
     <div className={`card ${tint} mb-6 break-inside-avoid p-6 transition-all duration-500 hover:shadow-md relative`}>
-      <Quote className="mb-3 h-5 w-5 text-gold-500/60" strokeWidth={1} />
       <h3 className="font-display text-d-title font-semibold leading-snug text-ink-800">{testimony.title}</h3>
       <p className="mt-3 text-d-body leading-relaxed text-ink-600">{testimony.body}</p>
       <div className="mt-5 flex items-center justify-between border-t border-parchment-200 pt-4">
-        <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-100 text-primary-600">
-            <Heart className="h-3 w-3" strokeWidth={1.5} />
-          </span>
-          <div>
-            <p className="text-d-label font-medium text-ink-700">
-              {testimony.author_name || 'Anonymous'}
-            </p>
-            <p className="text-[11px] text-ink-400">
-              {new Date(testimony.created_at).toLocaleDateString(undefined, { dateStyle: 'long' })}
-            </p>
-          </div>
+        <div>
+          <p className="text-d-label font-medium text-ink-700">
+            {testimony.author_name || 'Anonymous'}
+          </p>
+          <p className="text-[11px] text-ink-400">
+            {new Date(testimony.created_at).toLocaleDateString(undefined, { dateStyle: 'long' })}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
@@ -159,10 +139,9 @@ function TestimonyCard({ testimony, index, onReport }: { testimony: Testimony; i
           </span>
           <button
             onClick={() => onReport(testimony.id, testimony.title)}
-            className="p-2 rounded-lg text-ink-400 hover:text-red-500 hover:bg-red-50 transition-colors"
-            title="Report this testimony"
+            className="px-2 py-1 rounded-lg text-d-label font-medium text-ink-500 hover:text-red-500 hover:bg-red-50 transition-colors"
           >
-            <Flag className="h-4 w-4" strokeWidth={1.5} />
+            {t('prayerRoom.report')}
           </button>
         </div>
       </div>
@@ -212,9 +191,6 @@ function TestimonyForm({ onClose, onSubmitted }: { onClose: () => void; onSubmit
       <div className="card w-full max-w-lg p-6 animate-fade-up">
         {done ? (
           <div className="text-center py-4">
-            <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-100 text-primary-600">
-              <CheckCircle2 className="h-6 w-6" strokeWidth={1.5} />
-            </span>
             <h3 className="font-display text-d-title font-semibold text-ink-800">{t('testimonies.thankYou') || 'Thank you for sharing'}</h3>
             <p className="mt-2 text-d-body text-ink-500">
               {t('testimonies.received') || 'Your testimony has been received. A spiritual leader will review it before it appears publicly, to keep this space safe for everyone.'}
@@ -225,10 +201,7 @@ function TestimonyForm({ onClose, onSubmitted }: { onClose: () => void; onSubmit
           </div>
         ) : (
           <>
-            <div className="mb-5 flex items-center gap-2">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-100 text-primary-600">
-                <Sparkles className="h-4 w-4" />
-              </span>
+            <div className="mb-5">
               <h3 className="font-display text-d-title font-semibold text-ink-800">{t('testimonies.formTitle') || 'Share your testimony'}</h3>
             </div>
 
@@ -291,8 +264,7 @@ function TestimonyForm({ onClose, onSubmitted }: { onClose: () => void; onSubmit
                   disabled={submitting || !title.trim() || !body.trim()}
                   className="btn-primary flex-1 py-2.5"
                 >
-                  {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-                  {t('common.submit') || 'Submit'}
+                  {submitting ? t('common.loading') : t('common.submit') || 'Submit'}
                 </button>
               </div>
               <p className="text-center text-d-label text-ink-400">
@@ -313,12 +285,9 @@ function CrisisModal({ message, resources, onClose }: { message: string; resourc
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 p-4 backdrop-blur-sm animate-fade-in">
       <div className="card w-full max-w-lg p-6 animate-fade-up">
-        <div className="flex items-center gap-3 mb-4 p-4 bg-red-50 border border-red-200 rounded-xl">
-          <AlertCircle className="h-6 w-6 text-red-600 flex-shrink-0" />
-          <div>
-            <p className="font-semibold text-red-800">{t('crisis.title') || 'Immediate Help Available'}</p>
-            <p className="text-sm text-red-700">{message}</p>
-          </div>
+        <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-xl">
+          <p className="font-semibold text-red-800">{t('crisis.title') || 'Immediate Help Available'}</p>
+          <p className="text-sm text-red-700">{message}</p>
         </div>
 
         <div className="space-y-3 max-h-60 overflow-y-auto">
@@ -371,10 +340,7 @@ function ReportModal({ testimonyTitle, onClose, onSubmit }: {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 p-4 backdrop-blur-sm animate-fade-in">
       <div className="card w-full max-w-lg p-6 animate-fade-up">
-        <div className="mb-5 flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-100 text-amber-600">
-            <Flag className="h-4 w-4" strokeWidth={1.5} />
-          </span>
+        <div className="mb-5">
           <h3 className="font-display text-d-title font-semibold text-ink-800">{t('testimonies.reportTitle') || 'Report testimony'}</h3>
         </div>
 
@@ -426,8 +392,7 @@ function ReportModal({ testimonyTitle, onClose, onSubmit }: {
               disabled={submitting}
               className="btn-primary flex-1 py-2.5"
             >
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              {t('testimonies.reportSubmit') || 'Submit Report'}
+              {submitting ? t('common.loading') : t('testimonies.reportSubmit') || 'Submit Report'}
             </button>
           </div>
         </div>

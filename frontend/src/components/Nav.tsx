@@ -1,9 +1,8 @@
-import { Menu, X, LogOut, Languages, Heart, User } from 'lucide-react';
+import { Menu, X, Languages, Heart } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import AccountModal from '@/components/AccountModal';
 import AccountMenu from '@/components/AccountMenu';
 
 const LINKS: { id: string; labelKey: string; path: string }[] = [
@@ -15,6 +14,8 @@ const LINKS: { id: string; labelKey: string; path: string }[] = [
   { id: 'whats popping', labelKey: 'nav.whatsPopping', path: '/popping' },
 ];
 
+const ACCOUNT_PATHS = ['/journal', '/settings'];
+
 interface NavProps {
   user: { email?: string } | null;
   onOpenAccount: () => void;
@@ -22,8 +23,6 @@ interface NavProps {
 
 export default function Nav({ user, onOpenAccount }: NavProps) {
   const [open, setOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [showAccount, setShowAccount] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const { t, i18n } = useTranslation();
@@ -31,6 +30,15 @@ export default function Nav({ user, onOpenAccount }: NavProps) {
   const currentLang = i18n.resolvedLanguage || i18n.language || 'en';
   const drawerRef = useRef<HTMLDivElement>(null);
   const firstLinkRef = useRef<HTMLButtonElement>(null);
+
+  const isAccountPath = ACCOUNT_PATHS.some((path) => location.pathname.startsWith(path));
+  const [accountOpen, setAccountOpen] = useState(isAccountPath);
+
+  useEffect(() => {
+    if (isAccountPath) {
+      setAccountOpen(true);
+    }
+  }, [isAccountPath]);
 
   const toggleLanguage = () => {
     void i18n.changeLanguage(currentLang.startsWith('sw') ? 'en' : 'sw');
@@ -73,39 +81,12 @@ export default function Nav({ user, onOpenAccount }: NavProps) {
       {/* Language toggle - fixed top-right */}
       <button
         onClick={toggleLanguage}
-        className="fixed top-4 right-20 z-50 inline-flex items-center gap-2 rounded-lg border border-parchment-200 bg-parchment-50/95 px-3 py-2 text-d-label font-medium text-ink-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-primary-50 hover:text-primary-700"
+        className="fixed top-4 right-4 z-50 inline-flex items-center gap-2 rounded-lg border border-parchment-200 bg-parchment-50/95 px-3 py-2 text-d-label font-medium text-ink-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-primary-50 hover:text-primary-700"
         aria-label={currentLang.startsWith('sw') ? t('language.toggleToEn') : t('language.toggleToSw')}
       >
         <Languages className="h-4 w-4" />
         {currentLang.startsWith('sw') ? 'EN' : 'SW'}
       </button>
-
-      {/* Account area - fixed top-right */}
-      {user ? (
-        <>
-          <button
-            onClick={() => setMenuOpen((m) => !m)}
-            className="fixed top-4 right-4 z-60 relative flex h-10 w-10 items-center justify-center rounded-full border border-parchment-200 bg-parchment-50/95 p-2 text-ink-800 shadow-sm backdrop-blur-sm transition-colors hover:bg-primary-50 hover:text-primary-700"
-            aria-label={t('account.ariaLabel')}
-            aria-expanded={menuOpen}
-            aria-haspopup="menu"
-            aria-controls="account-menu"
-          >
-            <User className="h-5 w-5" />
-          </button>
-          <AccountMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
-        </>
-      ) : (
-        <button
-          onClick={() => {
-            onOpenAccount();
-            setOpen(false);
-          }}
-          className="fixed top-4 right-4 z-50 text-d-label font-medium text-primary-600 underline underline-offset-4 transition-colors hover:text-primary-700"
-        >
-          {t('nav.logInSignUp')}
-        </button>
-      )}
 
       {/* Visible-on-mobile help link - one tap, no menu */}
       <a
@@ -150,7 +131,7 @@ export default function Nav({ user, onOpenAccount }: NavProps) {
             <span className="font-display text-d-headline font-semibold tracking-wide text-ink-900">{t('common.appName')}</span>
           </div>
 
-          <nav className="flex-1 space-y-1 px-3 py-4">
+          <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
             {LINKS.map((link) => (
               <button
                 key={link.id}
@@ -165,47 +146,36 @@ export default function Nav({ user, onOpenAccount }: NavProps) {
                 {t(link.labelKey)}
               </button>
             ))}
+
+            <AccountMenu
+              user={user}
+              username={username}
+              expanded={accountOpen}
+              onToggle={() => setAccountOpen((prev) => !prev)}
+              activePath={activePath}
+              onNavigate={go}
+              onOpenAccount={() => {
+                onOpenAccount();
+                setOpen(false);
+              }}
+              onSignOut={() => {
+                void signOut();
+                setOpen(false);
+              }}
+            />
           </nav>
 
           <div className="border-t border-parchment-200 p-4">
             <button
               onClick={toggleLanguage}
-              className="mb-3 flex w-full items-center justify-center gap-2 rounded-lg border border-parchment-200 bg-parchment-50 px-3 py-2 text-d-label font-medium text-ink-700 transition-colors hover:bg-primary-50 hover:text-primary-700"
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-parchment-200 bg-parchment-50 px-3 py-2 text-d-label font-medium text-ink-700 transition-colors hover:bg-primary-50 hover:text-primary-700"
             >
               <Languages className="h-4 w-4" />
               {currentLang.startsWith('sw') ? t('language.en') : t('language.sw')}
             </button>
-            {user ? (
-              <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-d-label text-ink-500">{username || user.email}</p>
-                <button
-                  onClick={() => {
-                    void signOut();
-                    setOpen(false);
-                  }}
-                  className="flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-d-label font-medium text-red-600 transition-colors hover:bg-red-50"
-                >
-                  <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  {t('nav.signOut')}
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => {
-                  onOpenAccount();
-                  setOpen(false);
-                }}
-                className="btn-primary w-full"
-              >
-                <User className="h-4 w-4" />
-                {t('nav.signIn')}
-              </button>
-            )}
           </div>
         </div>
       </aside>
-
-      <AccountModal open={showAccount} onClose={() => setShowAccount(false)} />
     </>
   );
 }
