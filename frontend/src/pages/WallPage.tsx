@@ -1,16 +1,19 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Plus, Flag, EyeOff } from 'lucide-react';
+import { Plus, Flag, EyeOff, Send, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { wallService, type WallPost } from '@/services/wall';
-import { prayerThemeLabel, PRAYER_THEMES } from '@/services/burdens';
+import { prayerThemeLabel, PRAYER_THEMES, type PrayerTheme } from '@/services/burdens';
 
 export default function WallPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [posts, setPosts] = useState<WallPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [themeFilter, setThemeFilter] = useState<string>('');
+  const [sharing, setSharing] = useState(false);
+  const [shareBody, setShareBody] = useState('');
+  const [shareTheme, setShareTheme] = useState<PrayerTheme>('other');
+  const [shareError, setShareError] = useState<string | null>(null);
+  const [shareSubmitting, setShareSubmitting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -41,7 +44,33 @@ export default function WallPage() {
     }
   };
 
-  const handleShare = () => navigate('/prayer/share');
+  const handleShareOpen = () => {
+    setSharing(true);
+    setShareError(null);
+    setShareBody('');
+    setShareTheme('other');
+  };
+
+  const handleShareClose = () => {
+    setSharing(false);
+  };
+
+  const handleShareSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!shareBody.trim()) return;
+    setShareSubmitting(true);
+    setShareError(null);
+    try {
+      const created = await wallService.shareFromBurden(shareBody.trim(), shareTheme);
+      setPosts((current) => [created, ...current]);
+      setSharing(false);
+      setShareBody('');
+    } catch (err: unknown) {
+      setShareError(err instanceof Error ? err.message : 'Failed to share your prayer. Please try again.');
+    } finally {
+      setShareSubmitting(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-5xl px-6 pt-8 pb-24">
@@ -53,10 +82,77 @@ export default function WallPage() {
         <p className="mx-auto mt-4 max-w-xl text-ink-500">
           {t('wall.subtitle') || 'Pray for others. Be prayed for.'}
         </p>
-        <button onClick={handleShare} className="btn-primary mt-8">
+        <button onClick={handleShareOpen} className="btn-primary mt-8">
           <Plus className="h-4 w-4" /> {t('wall.share') || 'Share a prayer'}
         </button>
       </div>
+
+      {sharing && (
+        <div className="max-w-xl mx-auto mt-8 card p-6">
+          <button onClick={handleShareClose} className="mb-4 text-ink-400 hover:text-ink-700">
+            <X className="h-5 w-5" />
+          </button>
+          <h2 className="font-display text-d-title font-medium text-ink-800 mb-4">
+            {t('wall.shareTitle') || 'Share a prayer'}
+          </h2>
+          <form onSubmit={handleShareSubmit} className="space-y-4">
+            <div>
+              <label className="mb-2 block text-d-body font-medium text-ink-700">
+                {t('wall.whatIsItAbout') || 'What is it about?'}
+              </label>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {PRAYER_THEMES.map((theme) => (
+                  <button
+                    key={theme.value}
+                    type="button"
+                    onClick={() => setShareTheme(theme.value as PrayerTheme)}
+                    className={`rounded-xl border p-3 text-center transition-all ${
+                      shareTheme === theme.value
+                        ? 'border-primary-500 bg-primary-50 ring-2 ring-primary-300/40'
+                        : 'border-parchment-200 bg-parchment-50 hover:border-primary-300'
+                    }`}
+                  >
+                    <p className="text-d-label font-medium text-ink-800">{prayerThemeLabel(theme.value)}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="mb-2 block text-d-body font-medium text-ink-700">
+                {t('wall.yourPrayer') || 'Your prayer'}
+              </label>
+              <textarea
+                value={shareBody}
+                onChange={(e) => setShareBody(e.target.value)}
+                rows={5}
+                placeholder={t('wall.sharePlaceholder') || 'Share as much or as little as you like.'}
+                className="input-field resize-none"
+              />
+              <p className="mt-2 text-d-label text-ink-400">{shareBody.length} characters</p>
+            </div>
+            {shareError && (
+              <p className="rounded-lg bg-red-50 px-4 py-3 text-d-body text-red-700">{shareError}</p>
+            )}
+            <button
+              type="submit"
+              disabled={shareSubmitting || !shareBody.trim()}
+              className="btn-primary w-full"
+            >
+              {shareSubmitting ? (
+                <>
+                  <Send className="h-4 w-4 animate-spin" />
+                  {t('wall.sharing') || 'Sharing...'}
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4" />
+                  {t('wall.shareButton') || 'Share on wall'}
+                </>
+              )}
+            </button>
+          </form>
+        </div>
+      )}
 
       <div className="flex flex-wrap justify-center gap-2 mb-8">
         <button

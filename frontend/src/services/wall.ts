@@ -88,7 +88,7 @@ export const wallService = {
 
   async shareFromBurden(body: string, theme: PrayerTheme): Promise<WallPost> {
     if (USE_MOCK) {
-      const created = await client.post('/api/prayer-wall', {
+      const created = await client.post('/api/requests/wall', {
         theme,
         body,
         excerpt: body.slice(0, 200),
@@ -101,6 +101,10 @@ export const wallService = {
       });
       return toWallPost(created as Record<string, unknown>);
     }
-    throw new Error('Sharing to the wall is not yet backed by a real endpoint.');
+    const created = await client.post<{ post: Record<string, unknown> }>('/api/requests/wall', {
+      theme,
+      body,
+    });
+    return toWallPost(created.post);
   },
 };

@@ -90,7 +90,7 @@ export class MockClient implements ApiClient {
   async post<T = unknown>(path: string, body?: unknown): Promise<T> {
     const base = path.replace(/\?.*$/, '').replace(/\/+$/, '');
     const segments = base.split('/').filter(Boolean);
-    if (segments.length !== 2) throw Object.assign(new Error('Method not allowed'), { status: 405 });
+    if (segments.length < 2 || segments.length > 3) throw Object.assign(new Error('Method not allowed'), { status: 405 });
     const store = loadStore(base);
     const item = { ...((body as object) || {}), id: uid(), createdAt: now(), updatedAt: now() };
     store.push(item);

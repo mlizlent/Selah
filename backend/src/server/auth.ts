@@ -7,6 +7,8 @@ export type DbUser = {
   email: string;
   username: string | null;
   role: string;
+  can_read_private_requests?: boolean;
+  email_notifications?: boolean;
   password_hash?: string;
   created_at: string;
 };
@@ -146,13 +148,14 @@ export function getTokenFromRequest(req: Request): string | undefined {
 export async function getUserById(id: string): Promise<DbUser | null> {
   const cached = cacheGet(id);
   if (cached !== undefined) return cached;
-  const { rows } = await query<DbUser>(
-    `SELECT u.id, u.email, u.username, COALESCE(p.role, u.role, 'user') AS role, u.created_at
-     FROM users u
-     LEFT JOIN profiles p ON p.id = u.id
-     WHERE u.id = $1`,
-    [id]
-  );
+    const { rows } = await query<DbUser>(
+      `SELECT u.id, u.email, u.username, COALESCE(p.role, u.role, 'user') AS role,
+              u.can_read_private_requests, u.email_notifications, u.created_at
+       FROM users u
+       LEFT JOIN profiles p ON p.id = u.id
+       WHERE u.id = $1`,
+      [id]
+    );
   const user = rows[0] || null;
   cacheSet(id, user);
   return user;

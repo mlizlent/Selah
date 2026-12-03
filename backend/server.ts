@@ -9,8 +9,11 @@ import { pathToFileURL } from 'url';
 import { readFile } from 'fs/promises';
 import { fileURLToPath } from 'url';
 import { isAdmin } from './src/middleware/isAdmin';
+import { canReadPrivateRequests } from './src/middleware/canReadPrivateRequest';
 import { query } from './src/server/db';
 import { detectCrisis } from './src/server/crisis';
+import { getPastoralResponse } from './src/server/pastoralResponse';
+import { sendMail } from './src/server/mail';
 import {
   createSessionToken,
   getUserById,
@@ -104,6 +107,27 @@ function parseJsonResponse(text: string) {
   }
 
   throw new Error(`No JSON object found in response: ${cleaned.slice(0, 200)}`);
+}
+
+async function loadCrisisResources(): Promise<Array<{
+  name: string; type: string; contact: string; hours: string | null;
+  languages: string[]; description: string | null; description_sw: string | null;
+}>> {
+  const { rows } = await query(
+    `SELECT name, type, contact, hours, languages, description, description_sw
+     FROM crisis_resources
+     WHERE region = 'KE' OR region = 'XX'
+     ORDER BY region DESC, sort_order, name`
+  );
+  return rows;
+}
+
+function crisisPayload(resources: Array<{ name: string; type: string; contact: string }>) {
+  return {
+    crisisFlagged: true,
+    crisisMessage: 'Your prayer request has been received. Because you mentioned thoughts of self-harm or suicide, we want you to know: you matter, and help is available right now.',
+    crisisResources: resources,
+  };
 }
 
 export function buildPrompt(userText: string) {
@@ -381,6 +405,728 @@ app.delete('/api/prayer-requests/:id', async (req, res) => {
   } catch (err) {
     console.error('[prayer-requests:delete]', err);
     return sendJson(res, 500, { error: 'Failed to delete prayer request.' });
+  }
+});
+
+// ---- Clergy private requests and Prayer Room posts ----
+
+function requireBody(body: unknown): string {
+  return typeof body === 'string' ? body.trim() : '';
+}
+
+function isValidTheme(theme: unknown): boolean {
+  return typeof theme === 'string' &&
+    ['anxiety', 'grief', 'health', 'family', 'finances', 'faith', 'other'].includes(theme);
+}
+
+async function requestOwnerOrReader(req: express.Request, burdenUserId: string | null): Promise<boolean> {
+  const user = await getUserFromRequest(req);
+  if (!user) return false;
+  if (user.id === burdenUserId) return true;
+  return isUserAdmin(user) && Boolean(user.can_read_private_requests);
+}
+
+app.post('/api/requests/clergy', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+    const body = requireBody(req.body.body);
+    if (!body) return sendJson(res, 400, { error: 'Request body is required.' });
+    if (body.length > 10000) return sendJson(res, 400, { error: 'Request too long (max 10000 chars).' });
+    const theme = isValidTheme(req.body.theme) ? (req.body.theme as string) : 'other';
+    const contactPreference =
+      req.body.contact_preference === 'reach_out' ? 'reach_out' : 'prayer_only';
+
+    const crisis = detectCrisis(body);
+
+    const { rows } = await query(
+      `INSERT INTO prayer_requests (name, category, body, user_id, status, request_type, follow_up_status)
+       VALUES ($1, $2, $3, $4, 'received', 'clergy_private', 'open')
+       RETURNING *`,
+      [null, theme, body, user.id]
+    );
+    const burden = rows[0];
+
+    await query(
+      `INSERT INTO clergy_requests (burden_id, contact_preference, status, crisis_flagged)
+       VALUES ($1, $2, 'received', $3)`,
+      [burden.id, contactPreference, crisis.isCrisis]
+    );
+
+    if (crisis.isCrisis) {
+      const resources = await loadCrisisResources();
+      // Notify every account with private-request access (clergy + backup readers).
+      const { rows: readers } = await query(
+        `SELECT u.email, u.email_notifications
+         FROM users u
+         WHERE u.can_read_private_requests = true`
+      );
+      const base = req.headers.origin || process.env.APP_URL || 'http://localhost:5173';
+      await Promise.all(readers.map((r: any) => {
+        if (r.email_notifications !== false) {
+          return sendMail({
+            to: r.email,
+            subject: 'A request needs attention',
+            text: `A private prayer request needs attention.\n\nOpen the clergy inbox: ${base}/clergy\n\nThis message contains no request details.`,
+          });
+        }
+        return Promise.resolve();
+      }));
+      return sendJson(res, 201, { ...crisisPayload(resources), canSendToClergy: true });
+    }
+
+    const { verse, prayer } = getPastoralResponse(body);
+    const { rows: creq } = await query(
+      `SELECT id, contact_preference, status, crisis_flagged, assigned_to, created_at, updated_at
+       FROM clergy_requests WHERE burden_id = $1`,
+      [burden.id]
+    );
+    return sendJson(res, 201, {
+      request: { ...burden, request_type: 'clergy_private' },
+      clergyRequest: creq[0],
+      verse,
+      prayer,
+    });
+  } catch (err) {
+    console.error('[requests:clergy]', err);
+    return sendJson(res, 500, { error: 'Failed to submit your request.' });
+  }
+});
+
+app.post('/api/requests/wall', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+    const body = requireBody(req.body.body);
+    if (!body) return sendJson(res, 400, { error: 'Request body is required.' });
+    if (body.length > 10000) return sendJson(res, 400, { error: 'Request too long (max 10000 chars).' });
+    if (!isValidTheme(req.body.theme)) {
+      return sendJson(res, 400, { error: 'A theme is required.' });
+    }
+
+    const crisis = detectCrisis(body);
+    if (crisis.isCrisis) {
+      const resources = await loadCrisisResources();
+      return sendJson(res, 201, {
+        ...crisisPayload(resources),
+        canSendToClergy: true,
+      });
+    }
+
+    const { rows } = await query(
+      `INSERT INTO prayer_requests (name, category, body, user_id, status, request_type, follow_up_status)
+       VALUES ($1, $2, $3, $4, 'pending', 'wall_public', 'open')
+       RETURNING *`,
+      [null, req.body.theme, body, user.id]
+    );
+    const burden = rows[0];
+    const { rows: posts } = await query(
+      `INSERT INTO wall_posts (burden_id, author_user_id, theme, body, excerpt, status)
+       VALUES ($1, $2, $3, $4, $5, 'pending')
+       RETURNING id, burden_id, theme, body, excerpt, status, prayer_count, reports_count, created_at, updated_at`,
+      [burden.id, user.id, req.body.theme, body, body.slice(0, 200)]
+    );
+    const { verse, prayer } = getPastoralResponse(body);
+    return sendJson(res, 201, {
+      post: serializeWallPost(posts[0], user.id),
+      verse,
+      prayer,
+    });
+  } catch (err) {
+    console.error('[requests:wall]', err);
+    return sendJson(res, 500, { error: 'Failed to submit your Prayer Room request.' });
+  }
+});
+
+app.get('/api/requests/mine', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+    const { rows } = await query(
+      `SELECT pr.id, pr.request_type, pr.category, pr.body, pr.follow_up_status, pr.created_at,
+              cr.status AS clergy_status, cr.contact_preference, cr.crisis_flagged AS clergy_crisis_flagged, cr.updated_at AS clergy_updated_at,
+              wp.status AS wall_status, wp.prayer_count,
+              (SELECT COUNT(*) FROM clergy_replies r
+               JOIN clergy_requests cr2 ON cr2.id = r.request_id
+               WHERE cr2.burden_id = pr.id AND r.author_id <> $1 AND r.read_at IS NULL) AS unread_replies
+       FROM prayer_requests pr
+       LEFT JOIN clergy_requests cr ON cr.burden_id = pr.id
+       LEFT JOIN wall_posts wp ON wp.burden_id = pr.id
+       WHERE pr.user_id = $1
+       ORDER BY pr.created_at DESC`,
+      [user.id]
+    );
+    return sendJson(res, 200, { requests: rows.map((r: any) => ({
+      id: r.id,
+      requestType: r.request_type,
+      theme: r.category,
+      body: r.body,
+      status: r.request_type === 'wall_public' ? r.wall_status : r.clergy_status || 'received',
+      followUpStatus: r.follow_up_status,
+      contactPreference: r.contact_preference,
+      crisisFlagged: r.clergy_crisis_flagged,
+      createdAt: r.created_at,
+      updatedAt: r.clergy_updated_at || r.created_at,
+      prayerCount: typeof r.prayer_count === 'number' ? r.prayer_count : 0,
+      unreadReplies: Number(r.unread_replies || 0),
+    })) });
+  } catch (err) {
+    console.error('[requests:mine]', err);
+    return sendJson(res, 500, { error: 'Failed to load your requests.' });
+  }
+});
+
+app.get('/api/requests/clergy/:id', async (req, res) => {
+  try {
+    const { rows } = await query(
+      `SELECT pr.id, pr.body, pr.category AS theme, pr.user_id, pr.created_at,
+              cr.id AS clergy_request_id, cr.contact_preference, cr.status, cr.crisis_flagged,
+              cr.assigned_to, cr.created_at AS clergy_created_at, cr.updated_at AS clergy_updated_at
+       FROM prayer_requests pr
+       JOIN clergy_requests cr ON cr.burden_id = pr.id
+       WHERE pr.id = $1`,
+      [req.params.id]
+    );
+    if (!rows[0]) return sendJson(res, 404, { error: 'Not found.' });
+    const burden = rows[0];
+    if (!(await requestOwnerOrReader(req, burden.user_id))) {
+      return sendJson(res, 403, { error: 'Access denied.' });
+    }
+
+    const { rows: replies } = await query(
+      `SELECT r.id, r.author_id, u.username AS author_name, r.body, r.created_at, r.read_at
+       FROM clergy_replies r
+       JOIN users u ON u.id = r.author_id
+       WHERE r.request_id = $1
+       ORDER BY r.created_at ASC`,
+      [burden.clergy_request_id]
+    );
+
+    // Mark clergy replies as read for the author viewing their own thread.
+    if (burden.user_id) {
+      const user = await getUserFromRequest(req);
+      if (user && user.id === burden.user_id) {
+        await query(
+          `UPDATE clergy_replies SET read_at = now()
+           WHERE request_id = $1 AND read_at IS NULL`,
+          [burden.clergy_request_id]
+        );
+      }
+    }
+
+    const user = await getUserFromRequest(req);
+    const isReader = user && user.id !== burden.user_id && isUserAdmin(user) && Boolean(user.can_read_private_requests);
+
+    return sendJson(res, 200, {
+      request: {
+        id: burden.id,
+        clergyRequestId: burden.clergy_request_id,
+        body: burden.body,
+        theme: burden.theme,
+        contactPreference: burden.contact_preference,
+        status: burden.status,
+        crisisFlagged: burden.crisis_flagged,
+        assignedTo: burden.assigned_to,
+        createdAt: burden.created_at,
+        updatedAt: burden.updated_at,
+      },
+      replies: replies.map((r: any) => ({
+        id: r.id,
+        authorId: r.author_id,
+        authorName: isReader || r.author_id === burden.user_id ? r.author_name : null,
+        body: r.body,
+        createdAt: r.created_at,
+        readAt: r.read_at,
+      })),
+      canReadPrivateRequests: isReader,
+    });
+  } catch (err) {
+    console.error('[requests:clergy:get]', err);
+    return sendJson(res, 500, { error: 'Failed to load the request.' });
+  }
+});
+
+app.post('/api/requests/clergy/:id/reply', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+    const body = requireBody(req.body.body);
+    if (!body) return sendJson(res, 400, { error: 'Reply body is required.' });
+    if (body.length > 10000) return sendJson(res, 400, { error: 'Reply too long (max 10000 chars).' });
+
+    const { rows } = await query(
+      `SELECT cr.id, pr.user_id, pr.id AS burden_id
+       FROM clergy_requests cr
+       JOIN prayer_requests pr ON pr.id = cr.burden_id
+       WHERE pr.id = $1`,
+      [req.params.id]
+    );
+    if (!rows[0]) return sendJson(res, 404, { error: 'Not found.' });
+    const request = rows[0];
+    if (request.user_id !== user.id) {
+      return sendJson(res, 403, { error: 'Access denied.' });
+    }
+
+    const { rows: replies } = await query(
+      `INSERT INTO clergy_replies (request_id, author_id, body)
+       VALUES ($1, $2, $3)
+       RETURNING id, author_id, body, created_at, read_at`,
+      [request.id, user.id, body]
+    );
+
+    return sendJson(res, 201, {
+      reply: replies[0],
+    });
+  } catch (err) {
+    console.error('[requests:clergy:reply]', err);
+    return sendJson(res, 500, { error: 'Failed to send your reply.' });
+  }
+});
+
+app.delete('/api/requests/:id', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+    const { rows } = await query(
+      `SELECT user_id, request_type FROM prayer_requests WHERE id = $1`,
+      [req.params.id]
+    );
+    if (!rows[0]) return sendJson(res, 404, { error: 'Not found.' });
+    if (rows[0].user_id !== user.id) {
+      return sendJson(res, 403, { error: 'Access denied.' });
+    }
+    // cascade removes clergy_requests, clergy_replies, access log; wall_posts
+    // referencing the burden are set null, then we remove them explicitly.
+    await query(`DELETE FROM wall_posts WHERE burden_id = $1`, [req.params.id]);
+    await query(`DELETE FROM prayer_requests WHERE id = $1 AND user_id = $2`, [req.params.id, user.id]);
+    return res.sendStatus(204);
+  } catch (err) {
+    console.error('[requests:delete]', err);
+    return sendJson(res, 500, { error: 'Failed to delete the request.' });
+  }
+});
+
+app.post('/api/requests/clergy/:id/share-to-wall', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+    const { rows } = await query(
+      `SELECT pr.id, pr.user_id, pr.body, pr.category AS theme FROM prayer_requests pr
+       JOIN clergy_requests cr ON cr.burden_id = pr.id
+       WHERE pr.id = $1 AND pr.request_type = 'clergy_private'`,
+      [req.params.id]
+    );
+    if (!rows[0]) return sendJson(res, 404, { error: 'Not found.' });
+    if (rows[0].user_id !== user.id) {
+      return sendJson(res, 403, { error: 'Access denied.' });
+    }
+    const source = rows[0];
+    const { rows: posts } = await query(
+      `INSERT INTO wall_posts (burden_id, author_user_id, theme, body, excerpt, status)
+       VALUES ($1, $2, $3, $4, $5, 'pending')
+       RETURNING id, theme, body, excerpt, status, prayer_count, created_at`,
+      [source.id, user.id, source.theme, source.body, source.body.slice(0, 200)]
+    );
+    return sendJson(res, 201, { post: serializeWallPost(posts[0], user.id) });
+  } catch (err) {
+    console.error('[requests:share-to-wall]', err);
+    return sendJson(res, 500, { error: 'Failed to create the Prayer Room draft.' });
+  }
+});
+
+app.post('/api/requests/wall/:id/send-to-clergy', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+    const { rows } = await query(
+      `SELECT wp.id, wp.body, wp.theme FROM wall_posts wp WHERE wp.id = $1 AND wp.author_user_id = $2`,
+      [req.params.id, user.id]
+    );
+    if (!rows[0]) return sendJson(res, 404, { error: 'Not found.' });
+    const source = rows[0];
+    const crisis = detectCrisis(source.body);
+    const { rows: burdenRows } = await query(
+      `INSERT INTO prayer_requests (name, category, body, user_id, status, request_type, follow_up_status)
+       VALUES ($1, $2, $3, $4, 'received', 'clergy_private', 'open')
+       RETURNING *`,
+      [null, source.theme, source.body, user.id]
+    );
+    const burden = burdenRows[0];
+    await query(
+      `INSERT INTO clergy_requests (burden_id, contact_preference, status, crisis_flagged)
+       VALUES ($1, 'prayer_only', 'received', $2)`,
+      [burden.id, crisis.isCrisis]
+    );
+    const { verse, prayer } = getPastoralResponse(source.body);
+    return sendJson(res, 201, {
+      request: { ...burden, request_type: 'clergy_private' },
+      crisisFlagged: crisis.isCrisis,
+      verse,
+      prayer,
+    });
+  } catch (err) {
+    console.error('[requests:wall:send-to-clergy]', err);
+    return sendJson(res, 500, { error: 'Failed to send your request to our clergy.' });
+  }
+});
+
+function serializeWallPost(post: any, viewerUserId: string | null): any {
+  // Prayer Room responses strip author identity: no user id or name is exposed.
+  return {
+    id: post.id,
+    theme: post.theme,
+    body: post.body,
+    excerpt: post.excerpt,
+    status: post.status,
+    prayerCount: typeof post.prayer_count === 'number' ? post.prayer_count : 0,
+    reportsCount: typeof post.reports_count === 'number' ? post.reports_count : 0,
+    createdAt: post.created_at,
+    updatedAt: post.updated_at,
+    expiresAt: post.expires_at,
+    anonymous: true,
+  };
+}
+
+// ---- Clergy side: private request inbox (admin + can_read_private_requests) ----
+
+app.get('/api/clergy/inbox', canReadPrivateRequests, async (req, res) => {
+  try {
+    const statusFilter = Array.isArray(req.query.status)
+      ? req.query.status.filter((s: any) => typeof s === 'string')
+      : (req.query.status ? [String(req.query.status)] : []);
+    const onlyCrisis = req.query.crisis === 'true';
+
+    let sql = `
+      SELECT cr.id AS id, cr.burden_id, pr.body, pr.category AS theme, pr.user_id,
+             u.email AS author_email, u.username AS author_name,
+             cr.contact_preference, cr.status, cr.crisis_flagged, cr.assigned_to,
+             cr.created_at, cr.updated_at,
+             COUNT(r.id) FILTER (WHERE r.author_id <> pr.user_id AND r.read_at IS NULL) AS unread_replies
+      FROM clergy_requests cr
+      JOIN prayer_requests pr ON pr.id = cr.burden_id
+      JOIN users u ON u.id = pr.user_id
+      LEFT JOIN clergy_replies r ON r.request_id = cr.id
+    `;
+    const params: any[] = [];
+    const conditions: string[] = [];
+    if (statusFilter.length) {
+      params.push(statusFilter);
+      conditions.push(`cr.status = ANY($${params.length})`);
+    }
+    if (onlyCrisis) {
+      conditions.push('cr.crisis_flagged = true');
+    }
+    if (conditions.length) sql += ' WHERE ' + conditions.join(' AND ');
+    sql += ` GROUP BY cr.id, pr.id, u.id
+      ORDER BY cr.crisis_flagged DESC, unread_replies DESC, cr.created_at ASC`;
+
+    const { rows } = await query<{ id: string; body: string }[]>(sql, params);
+    return sendJson(res, 200, {
+      requests: rows.map((r: any) => ({
+        id: r.id,
+        burdenId: r.burden_id,
+        body: r.body,
+        theme: r.theme,
+        authorEmail: r.author_email,
+        authorName: r.author_name,
+        contactPreference: r.contact_preference,
+        status: r.status,
+        crisisFlagged: r.crisis_flagged,
+        assignedTo: r.assigned_to,
+        unreadReplies: Number(r.unread_replies || 0),
+        createdAt: r.created_at,
+        updatedAt: r.updated_at,
+      })),
+    });
+  } catch (err) {
+    console.error('[clergy:inbox]', err);
+    return sendJson(res, 500, { error: 'Failed to load the clergy inbox.' });
+  }
+});
+
+app.get('/api/clergy/requests/:id', canReadPrivateRequests, async (req, res) => {
+  try {
+    const adminId = req.user?.id;
+    const { rows } = await query(
+      `SELECT cr.id, cr.burden_id, pr.body, pr.category AS theme, pr.user_id,
+              u.email AS author_email, u.username AS author_name,
+              cr.contact_preference, cr.status, cr.crisis_flagged, cr.assigned_to,
+              cr.created_at, cr.updated_at
+       FROM clergy_requests cr
+       JOIN prayer_requests pr ON pr.id = cr.burden_id
+       JOIN users u ON u.id = pr.user_id
+       WHERE pr.id = $1`,
+      [req.params.id]
+    );
+    if (!rows[0]) return sendJson(res, 404, { error: 'Not found.' });
+    const request = rows[0];
+
+    // Log every view of a private request.
+    await query(
+      `INSERT INTO clergy_request_access_log (request_id, user_id) VALUES ($1, $2)`,
+      [request.id, adminId]
+    );
+
+    // Mark unread author replies as read once the clergy opens the thread.
+    await query(
+      `UPDATE clergy_replies SET read_at = now()
+       WHERE request_id = $1 AND read_at IS NULL`,
+      [request.id]
+    );
+
+    const { rows: replies } = await query(
+      `SELECT r.id, r.author_id, u.username AS author_name, r.body, r.created_at, r.read_at
+       FROM clergy_replies r
+       JOIN users u ON u.id = r.author_id
+       WHERE r.request_id = $1
+       ORDER BY r.created_at ASC`,
+      [request.id]
+    );
+
+    return sendJson(res, 200, {
+      request: {
+        id: request.id,
+        burdenId: request.burden_id,
+        body: request.body,
+        theme: request.theme,
+        authorEmail: request.author_email,
+        authorName: request.author_name,
+        contactPreference: request.contact_preference,
+        status: request.status,
+        crisisFlagged: request.crisis_flagged,
+        assignedTo: request.assigned_to,
+        createdAt: request.created_at,
+        updatedAt: request.updated_at,
+      },
+      replies: replies.map((r: any) => ({
+        id: r.id,
+        authorId: r.author_id,
+        authorName: r.author_name,
+        body: r.body,
+        createdAt: r.created_at,
+        readAt: r.read_at,
+      })),
+    });
+  } catch (err) {
+    console.error('[clergy:request:get]', err);
+    return sendJson(res, 500, { error: 'Failed to load the request.' });
+  }
+});
+
+app.post('/api/clergy/requests/:id/reply', canReadPrivateRequests, async (req, res) => {
+  try {
+    const adminId = req.user?.id;
+    const body = requireBody(req.body.body);
+    if (!body) return sendJson(res, 400, { error: 'Reply body is required.' });
+    if (body.length > 10000) return sendJson(res, 400, { error: 'Reply too long (max 10000 chars).' });
+
+    const { rows } = await query(
+      `SELECT cr.id, pr.user_id, pr.id AS burden_id
+       FROM clergy_requests cr
+       JOIN prayer_requests pr ON pr.id = cr.burden_id
+       WHERE pr.id = $1`,
+      [req.params.id]
+    );
+    if (!rows[0]) return sendJson(res, 404, { error: 'Not found.' });
+    const request = rows[0];
+
+    const { rows: replies } = await query(
+      `INSERT INTO clergy_replies (request_id, author_id, body)
+       VALUES ($1, $2, $3)
+       RETURNING id, author_id, body, created_at, read_at`,
+      [request.id, adminId, body]
+    );
+
+    // Notify the author: no request or reply text ever goes in the email.
+    const { rows: users } = await query(
+      `SELECT u.id, u.email, u.email_notifications
+       FROM users u WHERE u.id = $1`,
+      [request.user_id]
+    );
+    const author = users[0];
+    if (author && author.email && author.email_notifications !== false) {
+      const base = req.headers.origin || process.env.APP_URL || 'http://localhost:5173';
+      await sendMail({
+        to: author.email,
+        subject: 'You have a message in Selah',
+        text: `You have a new message in Selah from our clergy.\n\nOpen your requests: ${base}/prayer/mine\n\nThis message does not contain your request or the reply text. Log in to Selah to read it.\n\nIf you no longer wish to receive emails, visit ${base}/settings to turn them off.`,
+        html: `<p>You have a new message in Selah from our clergy.</p>
+          <p><a href="${base}/prayer/mine">Open your requests</a></p>
+          <p>This message does not contain your request or the reply text. Log in to Selah to read it.</p>
+          <p><a href="${base}/settings">Turn off email notifications</a></p>`,
+      }).catch((err) => {
+        console.error('[clergy:reply:mail]', err);
+      });
+    }
+
+    return sendJson(res, 201, { reply: replies[0] });
+  } catch (err) {
+    console.error('[clergy:request:reply]', err);
+    return sendJson(res, 500, { error: 'Failed to send the reply.' });
+  }
+});
+
+app.patch('/api/clergy/requests/:id', canReadPrivateRequests, async (req, res) => {
+  try {
+    const status = typeof req.body.status === 'string' ? req.body.status : null;
+    const assignedTo = typeof req.body.assigned_to === 'string' && req.body.assigned_to
+      ? req.body.assigned_to : null;
+    if (!status || !['received', 'being_prayed_for', 'response_available', 'closed'].includes(status)) {
+      return sendJson(res, 400, { error: 'Valid status required.' });
+    }
+    if (assignedTo) {
+      const { rows: readerCheck } = await query(
+        `SELECT id FROM users WHERE id = $1 AND can_read_private_requests = true`,
+        [assignedTo]
+      );
+      if (!readerCheck[0]) {
+        return sendJson(res, 400, { error: 'Assigned account cannot read private requests.' });
+      }
+    }
+    const { rows } = await query(
+      `UPDATE clergy_requests
+       SET status = $1, assigned_to = $2, updated_at = now()
+       WHERE burden_id = $3 RETURNING id, burden_id, status, assigned_to, updated_at`,
+      [status, assignedTo, req.params.id]
+    );
+    if (!rows[0]) return sendJson(res, 404, { error: 'Not found.' });
+    return sendJson(res, 200, { request: rows[0] });
+  } catch (err) {
+    console.error('[clergy:request:patch]', err);
+    return sendJson(res, 500, { error: 'Failed to update the request.' });
+  }
+});
+
+app.patch('/api/users/preferences', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+    const emailNotifications = req.body.email_notifications === true || req.body.email_notifications === false
+      ? Boolean(req.body.email_notifications) : null;
+    if (emailNotifications === null) {
+      return sendJson(res, 400, { error: 'email_notifications must be a boolean.' });
+    }
+    await query(`UPDATE users SET email_notifications = $1 WHERE id = $2`, [emailNotifications, user.id]);
+    return sendJson(res, 200, { email_notifications: emailNotifications });
+  } catch (err) {
+    console.error('[users:preferences]', err);
+    return sendJson(res, 500, { error: 'Failed to update preferences.' });
+  }
+});
+
+// ---- Prayer Room public feed ----
+
+app.get('/api/prayer-wall', async (req, res) => {
+  try {
+    const theme = typeof req.query.theme === 'string' ? req.query.theme : null;
+    const page = Math.max(Number(req.query.page || '1'), 1);
+    const pageSize = Math.min(Math.max(Number(req.query.pageSize || '20'), 1), 50);
+    const viewer = await getUserFromRequest(req);
+    const viewerId = viewer?.id || null;
+    const params: any[] = [];
+    let sql = `
+      SELECT id, theme, body, excerpt, status, prayer_count, reports_count, created_at, updated_at, expires_at
+      FROM wall_posts
+      WHERE (status = 'approved' OR author_user_id = $${params.length + 1}) AND (expires_at IS NULL OR expires_at > now())
+    `;
+    params.push(viewerId || '');
+    if (theme) {
+      params.push(theme);
+      sql += ` AND theme = $${params.length}`;
+    }
+    sql += ` ORDER BY created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
+    params.push(pageSize, (page - 1) * pageSize);
+    const { rows } = await query(sql, params);
+    const prayedBy = viewerId
+      ? (await query(`SELECT post_id FROM wall_post_prayers WHERE user_id = $1`, [viewerId])).rows.map((r: any) => r.post_id)
+      : [];
+    return sendJson(res, 200, {
+      posts: rows.map((p: any) => ({
+        ...serializeWallPost(p, viewerId),
+        userHasPrayed: prayedBy.includes(p.id),
+      })),
+      page, pageSize,
+    });
+  } catch (err) {
+    console.error('[prayer-wall:list]', err);
+      return sendJson(res, 500, { error: 'Failed to load the Prayer Room.' });
+  }
+});
+
+app.get('/api/prayer-wall/:id', async (req, res) => {
+  try {
+    const { rows } = await query(
+      `SELECT id, theme, body, excerpt, status, prayer_count, reports_count, created_at, updated_at, expires_at
+       FROM wall_posts WHERE id = $1`,
+      [req.params.id]
+    );
+    if (!rows[0]) return sendJson(res, 404, { error: 'Not found.' });
+    const viewer = await getUserFromRequest(req);
+    const viewerId = viewer?.id || null;
+    const userHasPrayed = viewerId
+      ? Boolean((await query(`SELECT 1 FROM wall_post_prayers WHERE post_id = $1 AND user_id = $2`, [req.params.id, viewerId])).rows[0])
+      : false;
+    return sendJson(res, 200, {
+      ...serializeWallPost(rows[0], viewerId),
+      userHasPrayed,
+    });
+  } catch (err) {
+    console.error('[prayer-wall:get]', err);
+    return sendJson(res, 500, { error: 'Failed to load the post.' });
+  }
+});
+
+app.patch('/api/prayer-wall/:id', async (req, res) => {
+  try {
+    const user = await getUserFromRequest(req);
+    if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
+    const action = typeof req.body.action === 'string' ? req.body.action : null;
+    if (action !== 'pray' && action !== 'report') {
+      return sendJson(res, 400, { error: 'Valid action required.' });
+    }
+    const { rows: posts } = await query(`SELECT id FROM wall_posts WHERE id = $1`, [req.params.id]);
+    if (!posts[0]) return sendJson(res, 404, { error: 'Not found.' });
+
+    if (action === 'pray') {
+      const { rows: existing } = await query(
+        `SELECT 1 FROM wall_post_prayers WHERE post_id = $1 AND user_id = $2`,
+        [req.params.id, user.id]
+      );
+      if (existing[0]) {
+        await query(`DELETE FROM wall_post_prayers WHERE post_id = $1 AND user_id = $2`, [req.params.id, user.id]);
+      } else {
+        await query(`INSERT INTO wall_post_prayers (post_id, user_id) VALUES ($1, $2)`, [req.params.id, user.id]);
+      }
+      const { rows: countRows } = await query(
+        `SELECT COUNT(*) as count FROM wall_post_prayers WHERE post_id = $1`,
+        [req.params.id]
+      );
+      const count = Number(countRows[0]?.count || 0);
+      await query(`UPDATE wall_posts SET prayer_count = $1 WHERE id = $2`, [count, req.params.id]);
+      return sendJson(res, 200, { prayed: !existing[0], count });
+    }
+
+    const reason = typeof req.body.reason === 'string' ? req.body.reason : 'other';
+    const note = typeof req.body.note === 'string' ? req.body.note.trim() : null;
+    const validReasons = ['inappropriate', 'spam', 'harassment', 'other'];
+    if (!validReasons.includes(reason)) {
+      return sendJson(res, 400, { error: 'Valid reason required.' });
+    }
+    const { rows: existingReport } = await query(
+      `SELECT id FROM wall_post_reports WHERE post_id = $1 AND reporter_id = $2`,
+      [req.params.id, user.id]
+    );
+    if (existingReport[0]) {
+      return sendJson(res, 409, { error: 'You have already reported this post.' });
+    }
+    await query(
+      `INSERT INTO wall_post_reports (post_id, reporter_id, reason, note) VALUES ($1, $2, $3, $4)`,
+      [req.params.id, user.id, reason, note]
+    );
+    return sendJson(res, 201, { success: true });
+  } catch (err) {
+    console.error('[prayer-wall:patch]', err);
+    return sendJson(res, 500, { error: 'Failed to update the Prayer Room post.' });
   }
 });
 
