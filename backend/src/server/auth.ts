@@ -169,7 +169,7 @@ export function isUserAdmin(user: Pick<DbUser, 'email' | 'role'> | null | undefi
   if (!user) return false;
   const shield = (process.env.ADMIN_EMAIL_SHIELD || '').trim().toLowerCase();
   if (shield && user.email?.trim().toLowerCase() === shield) return true;
-  return user.role === 'admin' || user.role === 'priestess';
+  return user.role === 'admin' || user.role === 'clergy';
 }
 
 export function publicUser(user: DbUser) {

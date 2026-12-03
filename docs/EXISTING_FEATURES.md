@@ -34,7 +34,7 @@ Generated before the `v2-pages` additive work. Every entry below exists on `main
 - `src/pages/Bible.tsx` — KJV reader (static chapter files), book/chapter pickers, search by reference, bookmarks, last read, progress, attribution.
 - `src/pages/Companion.tsx` — Nia chat (Groq-backed `/api/companion` via `fetchCompanionReply`), verses, crisis escalation, prayer/appointment escalation modals, suggestions.
 - `src/pages/Placeholder.tsx` — "Coming soon" stub used by not-yet-built routes.
-- `src/pages/Priestess.tsx` — Priestess/admin dashboard (prayer, appointments, testimonies, moderation, posts tabs).
+- `src/pages/Clergy.tsx` — Clergy/admin dashboard (prayer, appointments, testimonies, moderation, posts tabs).
 - `src/pages/AdminDashboard.tsx` — Admin stats/activity dashboard.
 
 ### Components
@@ -101,7 +101,7 @@ Generated before the `v2-pages` additive work. Every entry below exists on `main
 - `backend/src/server/crisis.ts` — server-side `detectCrisis`.
 - `backend/src/middleware/isAdmin.ts` — admin guard.
 - `backend/src/server/db.ts` — Postgres `query` helper (`pg`).
-- `backend/db/schema.sql` — `users`, `profiles`, `prayer_requests`, `testimonies`, `testimony_reports`, `moderation_audit`, `crisis_resources`, `appointments`, `priestess_posts`.
+- `backend/db/schema.sql` — `users`, `profiles`, `prayer_requests`, `testimonies`, `testimony_reports`, `moderation_audit`, `crisis_resources`, `appointments`, `clergy_posts`.
 
 ### Tests
 - `backend/server.test.js`, `backend/auth.test.js` — server endpoint tests.

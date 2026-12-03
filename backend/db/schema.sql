@@ -126,7 +126,7 @@ CREATE INDEX IF NOT EXISTS idx_appointments_status_created
 CREATE INDEX IF NOT EXISTS idx_appointments_user_created
   ON appointments (user_id, created_at DESC);
 
-CREATE TABLE IF NOT EXISTS priestess_posts (
+CREATE TABLE IF NOT EXISTS clergy_posts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   title text NOT NULL,
   body text NOT NULL,
@@ -134,5 +134,5 @@ CREATE TABLE IF NOT EXISTS priestess_posts (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_priestess_posts_created
-  ON priestess_posts (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_clergy_posts_created
+  ON clergy_posts (created_at DESC);

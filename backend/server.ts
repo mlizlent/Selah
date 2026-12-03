@@ -607,12 +607,12 @@ app.get('/api/crisis-resources', async (req, res) => {
   }
 });
 
-// ---- Priestess posts (DB-backed) ----
+// ---- Clergy posts (DB-backed) ----
 
 app.get('/api/posts', async (_req, res) => {
   try {
     const { rows } = await query(
-      `SELECT id, title, body, created_at FROM priestess_posts ORDER BY created_at DESC`
+      `SELECT id, title, body, created_at FROM clergy_posts ORDER BY created_at DESC`
     );
     return sendJson(res, 200, { posts: rows });
   } catch (err) {
@@ -629,7 +629,7 @@ app.post('/api/posts', isAdmin, async (req, res) => {
       return sendJson(res, 400, { error: 'Title and message are required.' });
     }
     const { rows } = await query(
-      `INSERT INTO priestess_posts (title, body) VALUES ($1, $2) RETURNING id, title, body, created_at`,
+      `INSERT INTO clergy_posts (title, body) VALUES ($1, $2) RETURNING id, title, body, created_at`,
       [title, message]
     );
     return sendJson(res, 201, { post: rows[0] });
@@ -647,7 +647,7 @@ app.put('/api/posts/:id', isAdmin, async (req, res) => {
       return sendJson(res, 400, { error: 'Title and message are required.' });
     }
     const { rows } = await query(
-      `UPDATE priestess_posts SET title = $1, body = $2 WHERE id = $3 RETURNING id, title, body, created_at`,
+      `UPDATE clergy_posts SET title = $1, body = $2 WHERE id = $3 RETURNING id, title, body, created_at`,
       [title, message, req.params.id]
     );
     if (!rows[0]) return sendJson(res, 404, { error: 'Post not found.' });
@@ -660,7 +660,7 @@ app.put('/api/posts/:id', isAdmin, async (req, res) => {
 
 app.delete('/api/posts/:id', isAdmin, async (req, res) => {
   try {
-    const { rowCount } = await query(`DELETE FROM priestess_posts WHERE id = $1`, [req.params.id]);
+    const { rowCount } = await query(`DELETE FROM clergy_posts WHERE id = $1`, [req.params.id]);
     if (!rowCount) return sendJson(res, 404, { error: 'Post not found.' });
     return res.sendStatus(204);
   } catch (err) {
@@ -677,7 +677,7 @@ app.get('/api/admin/dashboard', isAdmin, async (_req, res) => {
       query(`SELECT * FROM prayer_requests ORDER BY created_at DESC`),
       query(`SELECT * FROM appointments ORDER BY created_at DESC`),
       query(`SELECT * FROM testimonies ORDER BY created_at DESC`),
-      query(`SELECT id, title, body, created_at FROM priestess_posts ORDER BY created_at DESC`),
+      query(`SELECT id, title, body, created_at FROM clergy_posts ORDER BY created_at DESC`),
       query(`SELECT COUNT(*) as count FROM users`),
     ]);
     return sendJson(res, 200, {
@@ -898,9 +898,9 @@ app.post('/api/admin/clear-all', isAdmin, async (_req, res) => {
     await query(`DELETE FROM prayer_requests`);
     await query(`DELETE FROM appointments`);
     await query(`DELETE FROM testimonies`);
-    await query(`DELETE FROM priestess_posts`);
-    await query(`DELETE FROM profiles WHERE role NOT IN ('admin','priestess')`);
-    await query(`DELETE FROM users WHERE role NOT IN ('admin','priestess')`);
+    await query(`DELETE FROM clergy_posts`);
+    await query(`DELETE FROM profiles WHERE role NOT IN ('admin','clergy')`);
+    await query(`DELETE FROM users WHERE role NOT IN ('admin','clergy')`);
     return sendJson(res, 200, { success: true, message: 'All data cleared successfully.' });
   } catch (error) {
     console.error('Clear all error:', error);
@@ -940,7 +940,7 @@ app.post('/api/admin/clear-testimonies', isAdmin, async (_req, res) => {
 
 app.post('/api/admin/clear-posts', isAdmin, async (_req, res) => {
   try {
-    await query(`DELETE FROM priestess_posts`);
+    await query(`DELETE FROM clergy_posts`);
     return sendJson(res, 200, { success: true, message: 'All posts cleared successfully.' });
   } catch (error) {
     console.error('Clear posts error:', error);

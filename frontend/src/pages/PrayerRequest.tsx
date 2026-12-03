@@ -341,7 +341,7 @@ export default function PrayerRequestPage() {
               <CheckCircle2 className="h-8 w-8" strokeWidth={1.5} />
             </span>
             <h2 className="font-display text-d-headline sm:text-d-headline font-medium text-ink-800">Appointment requested</h2>
-            <p className="mt-4 text-ink-500">The Priestess will reach out to schedule a time with you.</p>
+            <p className="mt-4 text-ink-500">The Clergy will reach out to schedule a time with you.</p>
             <button
               onClick={() => setApptSubmitted(null)}
               className="btn-ghost mt-6"
@@ -357,7 +357,7 @@ export default function PrayerRequestPage() {
           <div className="text-center mb-10">
             <p className="eyebrow mb-3">One-on-one time</p>
             <h2 className="font-display text-d-headline font-medium text-ink-800 sm:text-d-headline">Book an Appointment</h2>
-            <p className="mx-auto mt-3 max-w-xl text-ink-500">Prefer to talk privately? Request a one-on-one time with the Priestess.</p>
+            <p className="mx-auto mt-3 max-w-xl text-ink-500">Prefer to talk privately? Request a one-on-one time with the Clergy.</p>
           </div>
 
           <form onSubmit={handleAppointmentSubmit} className="card space-y-7 p-6 sm:p-8">
@@ -374,7 +374,7 @@ export default function PrayerRequestPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-d-body font-medium text-ink-700">How can the Priestess reach you? <span className="text-red-500">*</span></label>
+              <label className="mb-2 block text-d-body font-medium text-ink-700">How can the Clergy reach you? <span className="text-red-500">*</span></label>
               <div className="relative">
                 <Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
                 <input

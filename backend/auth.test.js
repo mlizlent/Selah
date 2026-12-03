@@ -42,7 +42,7 @@ test('isUserAdmin respects role and ADMIN_EMAIL_SHIELD', () => {
   try {
     delete process.env.ADMIN_EMAIL_SHIELD;
     assert.equal(auth.isUserAdmin({ email: 'a@b.com', role: 'admin' }), true);
-    assert.equal(auth.isUserAdmin({ email: 'a@b.com', role: 'priestess' }), true);
+    assert.equal(auth.isUserAdmin({ email: 'a@b.com', role: 'clergy' }), true);
     assert.equal(auth.isUserAdmin({ email: 'a@b.com', role: 'user' }), false);
     assert.equal(auth.isUserAdmin(null), false);
 

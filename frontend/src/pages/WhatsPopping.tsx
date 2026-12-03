@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import type { PriestessPost } from '@/lib/supabase';
+import type { ClergyPost } from '@/lib/supabase';
 import { PostCardSkeleton } from '@/components/Skeletons';
 import { api } from '@/lib/api';
 
@@ -24,13 +24,13 @@ function timeAgo(dateString: string): string {
 }
 
 export default function WhatsPopping() {
-  const [posts, setPosts] = useState<PriestessPost[]>([]);
+  const [posts, setPosts] = useState<ClergyPost[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activePost, setActivePost] = useState<PriestessPost | null>(null);
+  const [activePost, setActivePost] = useState<ClergyPost | null>(null);
 
   const load = async () => {
     try {
-      const res = await api.get<{ posts: PriestessPost[] }>('/api/posts');
+      const res = await api.get<{ posts: ClergyPost[] }>('/api/posts');
       if (res.posts) setPosts(res.posts);
     } catch {
       // silent

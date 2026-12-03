@@ -23,20 +23,20 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { PRAYER_CATEGORIES } from '@/lib/supabase';
-import type { PrayerRequest, Testimony, Appointment, PrayerStatus, PrayerCategory, PriestessPost } from '@/lib/supabase';
+import type { PrayerRequest, Testimony, Appointment, PrayerStatus, PrayerCategory, ClergyPost } from '@/lib/supabase';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { CardSkeleton } from '@/components/Skeletons';
 import { api } from '@/lib/api';
 
 type Tab = 'prayer' | 'appointments' | 'testimonies' | 'moderation' | 'posts';
 
-export default function Priestess() {
+export default function Clergy() {
   const [tab, setTab] = useState<Tab>('prayer');
   const [requests, setRequests] = useState<PrayerRequest[]>([]);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [testimonies, setTestimonies] = useState<Testimony[]>([]);
   const [moderationQueue, setModerationQueue] = useState<Testimony[]>([]);
-  const [posts, setPosts] = useState<PriestessPost[]>([]);
+  const [posts, setPosts] = useState<ClergyPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [moderationLoading, setModerationLoading] = useState(false);
 
@@ -47,7 +47,7 @@ export default function Priestess() {
         prayerRequests: PrayerRequest[];
         appointments: Appointment[];
         testimonies: Testimony[];
-        posts: PriestessPost[];
+        posts: ClergyPost[];
       }>('/api/admin/dashboard');
       setRequests(data.prayerRequests || []);
       setAppointments(data.appointments || []);
@@ -90,7 +90,7 @@ export default function Priestess() {
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow mb-2">Spiritual care</p>
-          <h1 className="font-display text-d-headline font-medium text-ink-800 sm:text-d-headline">Priestess Dashboard</h1>
+          <h1 className="font-display text-d-headline font-medium text-ink-800 sm:text-d-headline">Clergy Dashboard</h1>
           <p className="mt-1 text-d-body text-ink-500">Tend the queue. Pray. Respond. Approve.</p>
         </div>
         <button onClick={tab === 'moderation' ? loadModerationQueue : load} className="btn-ghost py-2.5">
@@ -123,7 +123,7 @@ export default function Priestess() {
       ) : tab === 'moderation' ? (
         <ModerationQueue queue={moderationQueue} loading={moderationLoading} onUpdate={loadModerationQueue} />
       ) : (
-        <PriestessPosts posts={posts} onUpdate={load} />
+        <ClergyPosts posts={posts} onUpdate={load} />
       )}
     </div>
   );
@@ -849,7 +849,7 @@ function ModerationQueue({ queue, loading, onUpdate }: { queue: Testimony[]; loa
   );
 }
 
-function PriestessPosts({ posts, onUpdate }: { posts: PriestessPost[]; onUpdate: () => void }) {
+function ClergyPosts({ posts, onUpdate }: { posts: ClergyPost[]; onUpdate: () => void }) {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [busy, setBusy] = useState(false);
@@ -882,7 +882,7 @@ function PriestessPosts({ posts, onUpdate }: { posts: PriestessPost[]; onUpdate:
     setBusy(false);
   };
 
-  const startEdit = (post: PriestessPost) => {
+  const startEdit = (post: ClergyPost) => {
     setEditingId(post.id);
     setEditTitle(post.title);
     setEditBody(post.body);

@@ -75,7 +75,7 @@ export interface Appointment {
   user_id?: string | null;
 }
 
-export interface PriestessPost {
+export interface ClergyPost {
   id: string;
   title: string;
   body: string;

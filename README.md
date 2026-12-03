@@ -2,7 +2,7 @@
 
 > **Selah** (Hebrew: *סֶלָה*) — A pause; a space to breathe, rest, and reflect.
 
-Selah is a secure, AI-assisted spiritual support platform and prayer companion designed to carry heavy burdens. It bridges the gap between digital empathy and genuine human pastoral care by connecting users ("Seekers") with a real spiritual leader (the "Priestess") while providing an immediate, scripture-grounded AI conversational layer.
+Selah is a secure, AI-assisted spiritual support platform and prayer companion designed to carry heavy burdens. It bridges the gap between digital empathy and genuine human pastoral care by connecting users ("Seekers") with a real spiritual leader (the "Clergy") while providing an immediate, scripture-grounded AI conversational layer.
 
 ---
 
@@ -47,7 +47,7 @@ GROQ_API_KEY=your-groq-api-key
 # DEV_ORIGIN=http://localhost:5173
 ```
 
-`ADMIN_EMAIL_SHIELD` marks that account as admin/priestess on login/signup.
+`ADMIN_EMAIL_SHIELD` marks that account as admin/clergy on login/signup.
 
 ### 3. Database Schema
 Apply the plain-Postgres schema:
@@ -56,7 +56,7 @@ Apply the plain-Postgres schema:
 psql "$DATABASE_URL" -f backend/db/schema.sql
 ```
 
-This creates `users`, `profiles`, `prayer_requests`, `testimonies`, `appointments`, and `priestess_posts`.
+This creates `users`, `profiles`, `prayer_requests`, `testimonies`, `appointments`, and `clergy_posts`.
 
 ### 4. Run
 Start the API server and Vite dev server together (from repo root):
@@ -89,5 +89,5 @@ npm start
 
 ## Notes
 - Auth uses server-side sessions (HTTP-only cookie) backed by the `users`/`profiles` tables; passwords are hashed with `scrypt`.
-- Public flows: submit prayer requests/appointments/testimonies and read approved testimonies and posts. Priestess/admin actions are enforced server-side.
+- Public flows: submit prayer requests/appointments/testimonies and read approved testimonies and posts. Clergy/admin actions are enforced server-side.
 - Password reset email delivery is not configured in this setup; `/api/auth/forgot-password` is a placeholder response.

@@ -318,7 +318,7 @@ export default function AdminDashboard() {
           <div className="card p-6">
             <h2 className="font-display text-lg font-semibold text-ink-800 mb-4 flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary-600" strokeWidth={1.5} />
-              {t('admin.postsCount') || 'Priestess Posts'}
+              {t('admin.clergyPosts') || 'Clergy Posts'}
             </h2>
             <p className="font-display text-4xl font-bold text-ink-800">{totalPosts}</p>
             <p className="text-d-sm text-ink-500 mt-1">{t('admin.totalPostsPublished') || 'Total posts published'}</p>

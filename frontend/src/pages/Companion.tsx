@@ -268,7 +268,7 @@ function MessageBubble({
               className="inline-flex items-center gap-1.5 rounded-full border border-gold-400 bg-gold-500/10 px-3 py-1.5 text-d-label font-medium text-gold-600 transition-colors hover:bg-gold-500/20"
             >
               <CalendarHeart className="h-3.5 w-3.5" />
-              Book an appointment with the Priestess
+              Book an appointment with the Clergy
             </button>
           </div>
         )}
@@ -367,7 +367,7 @@ function EscalationModal({
             <p className="mt-2 text-d-body text-ink-500">
               {type === 'prayer'
                 ? 'A spiritual leader will pray over what you shared.'
-                : 'The Priestess will reach out to schedule a time with you.'}
+                 : 'The Clergy will reach out to schedule a time with you.'}
             </p>
             <p className="mt-4 rounded-lg bg-primary-50 px-3 py-2 font-mono text-d-label text-ink-600 select-all">{done}</p>
             <button onClick={onClose} className="btn-primary mt-5 w-full">
@@ -442,7 +442,7 @@ function EscalationModal({
               ) : (
                 <div>
                   <label className="mb-1.5 block text-d-label font-medium text-ink-600">
-                    How can the Priestess reach you? <span className="text-red-500">*</span>
+                    How can the Clergy reach you? <span className="text-red-500">*</span>
                   </label>
                   <input
                     value={contact}
