@@ -53,6 +53,7 @@ export default {
       fontFamily: {
         serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
         sans: ['"Inter"', 'system-ui', 'sans-serif'],
+        karla: ['"Karla"', 'system-ui', 'sans-serif'],
         explanation: ['"Times New Roman"', 'Times', 'serif'],
       },
       fontSize: {

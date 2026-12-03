@@ -13,16 +13,16 @@ import { ProtectedRoute } from '@/components/ProtectedRoute';
 
 const LazyPrayerHub = lazy(() => import('@/pages/PrayerHub'));
 const LazyBible = lazy(() => import('@/pages/Bible'));
-const LazyPrayerRequest = lazy(() => import('@/pages/PrayerRequest'));
 const LazyNia = lazy(() => import('@/pages/Companion'));
+const LazyPrayerRequest = lazy(() => import('@/pages/PrayerRequest'));
 const LazyTestimonies = lazy(() => import('@/pages/Testimonies'));
 const LazyWhatsPopping = lazy(() => import('@/pages/WhatsPopping'));
 const LazyHelp = lazy(() => import('@/pages/Help'));
 const LazyMyRequests = lazy(() => import('@/pages/MyRequests'));
 const LazySettings = lazy(() => import('@/pages/Settings'));
-const LazyWallPage = lazy(() => import('@/pages/WallPage'));
 const LazyJournalPage = lazy(() => import('@/pages/JournalPage'));
 const LazyPlansPage = lazy(() => import('@/pages/PlansPage'));
+const LazyPrayerRoom = lazy(() => import('@/pages/PrayerRoom'));
 
 const PageErrorFallback = () => {
   const { t } = useTranslation();
@@ -67,7 +67,7 @@ function AppContent() {
                   <Route index element={<Navigate to="/prayer/share" replace />} />
                   <Route path="share" element={<LazyPrayerRequest />} />
                   <Route path="mine" element={<ProtectedRoute><LazyMyRequests /></ProtectedRoute>} />
-                  <Route path="wall" element={<LazyWallPage />} />
+                  <Route path="room" element={<LazyPrayerRoom />} />
                 </Route>
                 <Route path="/nia" element={<LazyNia />} />
                 <Route path="/testimonies" element={<LazyTestimonies />}>

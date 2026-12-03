@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 const TABS: { id: string; labelKey: string; path: string }[] = [
   { id: 'share', labelKey: 'prayer.tabShare', path: '/prayer/share' },
   { id: 'mine', labelKey: 'prayer.tabMine', path: '/prayer/mine' },
-  { id: 'wall', labelKey: 'prayer.tabWall', path: '/prayer/wall' },
+  { id: 'room', labelKey: 'prayer.tabRoom', path: '/prayer/room' },
 ];
 
 export default function PrayerHub() {

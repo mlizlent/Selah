@@ -161,7 +161,6 @@ export default function PrayerRequestPage() {
         </div>
 
         <div className="mt-12">
-          <h3 className="font-display text-d-title font-semibold text-ink-800 mb-4">Your Prayer Requests</h3>
           <div className="space-y-4">
             {trackedRequests.map((req) => {
               const meta = STATUS_META[req.status] || STATUS_META.pending;
@@ -423,7 +422,6 @@ export default function PrayerRequestPage() {
 
       {trackedRequests.length > 0 && (
         <div className="mt-16">
-          <h3 className="font-display text-d-title font-semibold text-ink-800 mb-4">Your Prayer Requests</h3>
           <div className="space-y-4">
             {trackedRequests.map((req) => {
               const meta = STATUS_META[req.status] || STATUS_META.pending;

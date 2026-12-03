@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&family=Karla:wght@400;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -153,4 +153,38 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgb(var(--parchment-400));
+}
+
+@layer base {
+  .prayer-room {
+    --pr-bg: var(--parchment-50);
+    --pr-surface: rgba(255, 255, 255, 0.05);
+    --pr-surface-border: rgba(255, 255, 255, 0.09);
+    --pr-text: var(--ink-800);
+    --pr-text-heading: var(--ink-800);
+    --pr-text-muted: var(--ink-500);
+    --pr-text-subtle: var(--ink-500);
+    --pr-primary: var(--primary-500);
+    --pr-primary-filled: var(--primary-600);
+    --pr-primary-light: var(--primary-600);
+    --pr-primary-link: var(--primary-600);
+    --pr-gold: var(--gold-500);
+    --pr-glow-violet: rgba(var(--primary-500), 0.28);
+    --pr-glow-gold: rgba(var(--gold-500), 0.07);
+  }
+  .prayer-room button:focus-visible,
+  .prayer-room [role="tab"]:focus-visible,
+  .prayer-room [aria-pressed]:focus-visible,
+  .prayer-room a:focus-visible,
+  .prayer-room select:focus-visible,
+  .prayer-room textarea:focus-visible {
+    outline: 3px solid rgb(var(--pr-gold));
+    outline-offset: 2px;
+  }
+  .pr-clamp-4 {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 }
