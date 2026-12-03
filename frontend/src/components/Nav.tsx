@@ -11,6 +11,7 @@ const LINKS: { id: string; labelKey: string; path: string }[] = [
   { id: 'request', labelKey: 'nav.request', path: '/prayer' },
   { id: 'companion', labelKey: 'nav.companion', path: '/nia' },
   { id: 'testimonies', labelKey: 'nav.testimonies', path: '/testimonies' },
+  { id: 'bible', labelKey: 'nav.bible', path: '/bible' },
   { id: 'whats popping', labelKey: 'nav.whatsPopping', path: '/popping' },
 ];
 
